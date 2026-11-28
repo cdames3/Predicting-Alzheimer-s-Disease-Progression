@@ -1,5 +1,5 @@
-Pipeline run started 2026-11-27T23:46:51
-Steps: checkpoint1, mri-tables, dataset, eda, volumes, baselines, cnn-mri, cnn-multimodal, cnn-mri-os, cnn-multimodal-os, tuning, imbalance, comparison, monitoring, final-eval, nested-cv
+Pipeline run started 2026-11-28T07:43:34
+Steps: checkpoint1, mri-tables, dataset, eda, volumes, baselines, cnn-mri, cnn-multimodal, cnn-mri-os, cnn-multimodal-os, tuning, imbalance, comparison, monitoring, final-eval, nested-cv, oasis3-dataset, external-eval
 
 ==============================================================================
 [checkpoint1] python -m src.visualization.checkpoint1_eda 
@@ -94,7 +94,7 @@ declined
 0         709.0   674.0  182.0
 1         780.0   610.0  465.0
 
-Saved the tables and 5 figures to reports/checkpoint1
+Saved the tables and 5 figures to reports/01_business_data_understanding
 
 ==============================================================================
 [mri-tables] python -m src.data.make_mri_dataset 
@@ -131,7 +131,7 @@ Wrote 223 visit pairs to data/processed/oasis2_visit_pairs.csv
 ==============================================================================
 [eda] python -m src.visualization.eda_report 
 ==============================================================================
-Wrote reports/eda_report.pdf (21 pages)
+Wrote reports/02_data_preparation/eda_report.pdf (21 pages)
             feature   auc  strength         direction
                mmse 0.389     0.611  lower -> decline
 days_since_baseline 0.390     0.610  lower -> decline
@@ -167,7 +167,7 @@ Training pairs: 178 from 119 patients; declined: 25 (14.0%)
 wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261127_235400-nlfkmui3
+wandb: Run data is saved locally in wandb/offline-run-20261128_074632-k1h7cdwx
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
@@ -187,11 +187,11 @@ wandb:    recall 0
 wandb:   roc_auc 0.49608
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261127_235400-nlfkmui3
-wandb: Find logs at: ./wandb/offline-run-20261127_235400-nlfkmui3/logs
+wandb: wandb sync wandb/offline-run-20261128_074632-k1h7cdwx
+wandb: Find logs at: ./wandb/offline-run-20261128_074632-k1h7cdwx/logs
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261127_235403-84lwgse0
+wandb: Run data is saved locally in wandb/offline-run-20261128_074633-hc9iyddi
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
@@ -211,11 +211,11 @@ wandb:    recall 0.4
 wandb:   roc_auc 0.5783
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261127_235403-84lwgse0
-wandb: Find logs at: ./wandb/offline-run-20261127_235403-84lwgse0/logs
+wandb: wandb sync wandb/offline-run-20261128_074633-hc9iyddi
+wandb: Find logs at: ./wandb/offline-run-20261128_074633-hc9iyddi/logs
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261127_235405-9q0z4geq
+wandb: Run data is saved locally in wandb/offline-run-20261128_074634-vu3qncix
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
@@ -235,11 +235,11 @@ wandb:    recall 0.28
 wandb:   roc_auc 0.55895
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261127_235405-9q0z4geq
-wandb: Find logs at: ./wandb/offline-run-20261127_235405-9q0z4geq/logs
+wandb: wandb sync wandb/offline-run-20261128_074634-vu3qncix
+wandb: Find logs at: ./wandb/offline-run-20261128_074634-vu3qncix/logs
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261127_235412-emivr6qf
+wandb: Run data is saved locally in wandb/offline-run-20261128_074634-10deql8d
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
@@ -259,11 +259,11 @@ wandb:    recall 0.2
 wandb:   roc_auc 0.52523
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261127_235412-emivr6qf
-wandb: Find logs at: ./wandb/offline-run-20261127_235412-emivr6qf/logs
+wandb: wandb sync wandb/offline-run-20261128_074634-10deql8d
+wandb: Find logs at: ./wandb/offline-run-20261128_074634-10deql8d/logs
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261127_235413-9qpqtl2u
+wandb: Run data is saved locally in wandb/offline-run-20261128_074634-ujaqijij
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
@@ -283,11 +283,11 @@ wandb:    recall 0
 wandb:   roc_auc 0.49608
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261127_235413-9qpqtl2u
-wandb: Find logs at: ./wandb/offline-run-20261127_235413-9qpqtl2u/logs
+wandb: wandb sync wandb/offline-run-20261128_074634-ujaqijij
+wandb: Find logs at: ./wandb/offline-run-20261128_074634-ujaqijij/logs
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261127_235416-9mye41ly
+wandb: Run data is saved locally in wandb/offline-run-20261128_074635-s2w7emku
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
@@ -307,11 +307,11 @@ wandb:    recall 0.64
 wandb:   roc_auc 0.60314
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261127_235416-9mye41ly
-wandb: Find logs at: ./wandb/offline-run-20261127_235416-9mye41ly/logs
+wandb: wandb sync wandb/offline-run-20261128_074635-s2w7emku
+wandb: Find logs at: ./wandb/offline-run-20261128_074635-s2w7emku/logs
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261127_235428-tttkaj5t
+wandb: Run data is saved locally in wandb/offline-run-20261128_074635-27c47xss
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
@@ -331,11 +331,11 @@ wandb:    recall 0.56
 wandb:   roc_auc 0.61961
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261127_235428-tttkaj5t
-wandb: Find logs at: ./wandb/offline-run-20261127_235428-tttkaj5t/logs
+wandb: wandb sync wandb/offline-run-20261128_074635-27c47xss
+wandb: Find logs at: ./wandb/offline-run-20261128_074635-27c47xss/logs
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261127_235441-4mrtgr6u
+wandb: Run data is saved locally in wandb/offline-run-20261128_074636-a03g4fzo
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
@@ -355,11 +355,11 @@ wandb:    recall 0.28
 wandb:   roc_auc 0.56379
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261127_235441-4mrtgr6u
-wandb: Find logs at: ./wandb/offline-run-20261127_235441-4mrtgr6u/logs
+wandb: wandb sync wandb/offline-run-20261128_074636-a03g4fzo
+wandb: Find logs at: ./wandb/offline-run-20261128_074636-a03g4fzo/logs
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261127_235441-xym9rzh2
+wandb: Run data is saved locally in wandb/offline-run-20261128_074636-7bnqjmdl
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
@@ -379,11 +379,11 @@ wandb:    recall 0
 wandb:   roc_auc 0.49608
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261127_235441-xym9rzh2
-wandb: Find logs at: ./wandb/offline-run-20261127_235441-xym9rzh2/logs
+wandb: wandb sync wandb/offline-run-20261128_074636-7bnqjmdl
+wandb: Find logs at: ./wandb/offline-run-20261128_074636-7bnqjmdl/logs
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261127_235442-jqrpxuvw
+wandb: Run data is saved locally in wandb/offline-run-20261128_074636-s0ooofgw
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
@@ -403,11 +403,11 @@ wandb:    recall 0.32
 wandb:   roc_auc 0.56235
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261127_235442-jqrpxuvw
-wandb: Find logs at: ./wandb/offline-run-20261127_235442-jqrpxuvw/logs
+wandb: wandb sync wandb/offline-run-20261128_074636-s0ooofgw
+wandb: Find logs at: ./wandb/offline-run-20261128_074636-s0ooofgw/logs
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261127_235444-kk7fc22g
+wandb: Run data is saved locally in wandb/offline-run-20261128_074637-d3fip6ey
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
@@ -427,11 +427,11 @@ wandb:    recall 0.32
 wandb:   roc_auc 0.57725
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261127_235444-kk7fc22g
-wandb: Find logs at: ./wandb/offline-run-20261127_235444-kk7fc22g/logs
+wandb: wandb sync wandb/offline-run-20261128_074637-d3fip6ey
+wandb: Find logs at: ./wandb/offline-run-20261128_074637-d3fip6ey/logs
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261127_235449-0xjgfgdq
+wandb: Run data is saved locally in wandb/offline-run-20261128_074638-3lktkqcx
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
@@ -451,8 +451,8 @@ wandb:    recall 0.24
 wandb:   roc_auc 0.56549
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261127_235449-0xjgfgdq
-wandb: Find logs at: ./wandb/offline-run-20261127_235449-0xjgfgdq/logs
+wandb: wandb sync wandb/offline-run-20261128_074638-3lktkqcx
+wandb: Find logs at: ./wandb/offline-run-20261128_074638-3lktkqcx/logs
            feature_set               model  roc_auc  pr_auc  recall  precision    f1  accuracy
          metadata-only               dummy    0.496   0.140    0.00      0.000 0.000     0.860
          metadata-only logistic_regression    0.578   0.180    0.40      0.152 0.220     0.601
@@ -481,7 +481,7 @@ subject_id  cdr  mmse  age  predicted_risk
  OAS2_0114  0.5  27.0   76            0.40
  OAS2_0020  0.0  29.0   80            0.41
 
-Saved reports/baseline_results.csv, 15_baseline_comparison.png, 15b_baseline_confusion_matrix.png
+Saved reports/03_modeling/baseline_results.csv, 15_baseline_comparison.png, 15b_baseline_confusion_matrix.png
 shutdown can only be called once
 
 ==============================================================================
@@ -489,22 +489,22 @@ shutdown can only be called once
 ==============================================================================
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261127_235500-wk01rekt
+wandb: Run data is saved locally in wandb/offline-run-20261128_074642-yv0v3nne
 wandb: View this run in the terminal with `wandb leet`
-fold 0: val ROC-AUC 0.626 (115 s)
-fold 1: val ROC-AUC 0.523 (130 s)
-fold 2: val ROC-AUC 0.247 (139 s)
-fold 3: val ROC-AUC 0.660 (121 s)
-fold 4: val ROC-AUC 0.477 (215 s)
+fold 0: val ROC-AUC 0.626 (44 s)
+fold 1: val ROC-AUC 0.523 (39 s)
+fold 2: val ROC-AUC 0.247 (38 s)
+fold 3: val ROC-AUC 0.660 (41 s)
+fold 4: val ROC-AUC 0.477 (42 s)
 wandb: 
 wandb: Run history:
 wandb:         fold0/epoch ▁▂▃▃▄▅▆▆▇█
-wandb: fold0/epoch_seconds █▃▃▆▅▁▅▃▁▁
+wandb: fold0/epoch_seconds ▃▁▁▆▂▁▁█▂▂
 wandb:    fold0/train_loss █▅▅▅▅▆▂▁▂▁
 wandb:      fold0/val_loss ▃▅▄█▃▂▃▁▁▃
 wandb:   fold0/val_roc_auc █▃▁▁▂▄▃▅▅▃
 wandb:         fold1/epoch ▁▂▃▃▄▅▆▆▇█
-wandb: fold1/epoch_seconds ▁▂▄▅█▁▄▁▁▂
+wandb: fold1/epoch_seconds ▃█▅▃▄▃▂▂▂▁
 wandb:    fold1/train_loss ▅█▃▇▄▅▁▄▆▂
 wandb:      fold1/val_loss ▁▂▃▄▁▄█▆▄▃
 wandb:   fold1/val_roc_auc █▃▂▆▅▃▂▁▃▃
@@ -516,7 +516,7 @@ wandb:              device cpu
 wandb:     epochs_per_fold 10
 wandb:                  f1 0.2381
 wandb:         fold0/epoch 10
-wandb: fold0/epoch_seconds 9.89985
+wandb: fold0/epoch_seconds 4.14388
 wandb:    fold0/train_loss 1.10527
 wandb:      fold0/val_loss 1.15843
 wandb:   fold0/val_roc_auc 0.62581
@@ -524,8 +524,8 @@ wandb:         fold1/epoch 10
 wandb:                 +28 ...
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261127_235500-wk01rekt
-wandb: Find logs at: ./wandb/offline-run-20261127_235500-wk01rekt/logs
+wandb: wandb sync wandb/offline-run-20261128_074642-yv0v3nne
+wandb: Find logs at: ./wandb/offline-run-20261128_074642-yv0v3nne/logs
 {
   "roc_auc": 0.52,
   "pr_auc": 0.166,
@@ -540,8 +540,8 @@ wandb: Find logs at: ./wandb/offline-run-20261127_235500-wk01rekt/logs
   "folds": 5,
   "train_pairs": 178,
   "parameters": 73097,
-  "mean_epoch_seconds": 14.372743128279689,
-  "total_cv_seconds": 721.6668961659889
+  "mean_epoch_seconds": 4.0408321042009625,
+  "total_cv_seconds": 203.53012608300196
 }
 shutdown can only be called once
 
@@ -550,22 +550,22 @@ shutdown can only be called once
 ==============================================================================
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261128_000713-8zcpt0hv
+wandb: Run data is saved locally in wandb/offline-run-20261128_075014-8mxgrp9g
 wandb: View this run in the terminal with `wandb leet`
-fold 0: val ROC-AUC 0.606 (249 s)
-fold 1: val ROC-AUC 0.626 (93 s)
-fold 2: val ROC-AUC 0.227 (90 s)
-fold 3: val ROC-AUC 0.747 (91 s)
-fold 4: val ROC-AUC 0.465 (105 s)
+fold 0: val ROC-AUC 0.606 (37 s)
+fold 1: val ROC-AUC 0.626 (36 s)
+fold 2: val ROC-AUC 0.227 (36 s)
+fold 3: val ROC-AUC 0.747 (36 s)
+fold 4: val ROC-AUC 0.465 (36 s)
 wandb: 
 wandb: Run history:
 wandb:         fold0/epoch ▁▂▃▃▄▅▆▆▇█
-wandb: fold0/epoch_seconds ▃▃▃▂▃█▁▁▁▁
+wandb: fold0/epoch_seconds █▃▃▁▁▁▁▁▂▃
 wandb:    fold0/train_loss ██▇▄▆▄▃▂▁▄
 wandb:      fold0/val_loss ▆█▄▃▆▂▁▁▅▅
 wandb:   fold0/val_roc_auc ▁▄▇▇▆▇▇▇█▆
 wandb:         fold1/epoch ▁▂▃▃▄▅▆▆▇█
-wandb: fold1/epoch_seconds █▄▂▄▁▁▂▁▁▁
+wandb: fold1/epoch_seconds ▃▁▅▂▁▁▃▃▁█
 wandb:    fold1/train_loss █▆▅▅▄▃▃▄▃▁
 wandb:      fold1/val_loss ▄▂▃█▃▄▅▇▆▁
 wandb:   fold1/val_roc_auc ▅▇▄██▂▁▁▆▆
@@ -577,7 +577,7 @@ wandb:              device cpu
 wandb:     epochs_per_fold 10
 wandb:                  f1 0.23729
 wandb:         fold0/epoch 10
-wandb: fold0/epoch_seconds 11.29454
+wandb: fold0/epoch_seconds 3.60587
 wandb:    fold0/train_loss 1.1295
 wandb:      fold0/val_loss 1.17328
 wandb:   fold0/val_roc_auc 0.60645
@@ -585,8 +585,8 @@ wandb:         fold1/epoch 10
 wandb:                 +28 ...
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261128_000713-8zcpt0hv
-wandb: Find logs at: ./wandb/offline-run-20261128_000713-8zcpt0hv/logs
+wandb: wandb sync wandb/offline-run-20261128_075014-8mxgrp9g
+wandb: Find logs at: ./wandb/offline-run-20261128_075014-8mxgrp9g/logs
 {
   "roc_auc": 0.522,
   "pr_auc": 0.184,
@@ -601,8 +601,8 @@ wandb: Find logs at: ./wandb/offline-run-20261128_000713-8zcpt0hv/logs
   "folds": 5,
   "train_pairs": 178,
   "parameters": 73417,
-  "mean_epoch_seconds": 12.477034113178961,
-  "total_cv_seconds": 628.8363562080194
+  "mean_epoch_seconds": 3.5728679558786096,
+  "total_cv_seconds": 179.65380420797737
 }
 shutdown can only be called once
 
@@ -611,22 +611,22 @@ shutdown can only be called once
 ==============================================================================
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261128_001752-bu95oi78
+wandb: Run data is saved locally in wandb/offline-run-20261128_075318-yvpczgp2
 wandb: View this run in the terminal with `wandb leet`
-fold 0: val ROC-AUC 0.684 (112 s)
-fold 1: val ROC-AUC 0.581 (88 s)
-fold 2: val ROC-AUC 0.260 (88 s)
-fold 3: val ROC-AUC 0.587 (92 s)
-fold 4: val ROC-AUC 0.523 (95 s)
+fold 0: val ROC-AUC 0.684 (37 s)
+fold 1: val ROC-AUC 0.581 (39 s)
+fold 2: val ROC-AUC 0.260 (37 s)
+fold 3: val ROC-AUC 0.587 (37 s)
+fold 4: val ROC-AUC 0.523 (37 s)
 wandb: 
 wandb: Run history:
 wandb:         fold0/epoch ▁▂▃▃▄▅▆▆▇█
-wandb: fold0/epoch_seconds ▄▆▅█▁▁▁▁▁▁
+wandb: fold0/epoch_seconds █▅▁▂▁▁▃▁▃▃
 wandb:    fold0/train_loss ▆█▄▄▂▂▄▅▁▃
 wandb:      fold0/val_loss ▂▅▃▁▃▃▁█▂▂
 wandb:   fold0/val_roc_auc ▁▅▇▆██▄▅▇█
 wandb:         fold1/epoch ▁▂▃▃▄▅▆▆▇█
-wandb: fold1/epoch_seconds ▆█▅▆▄▄▇▁▄▃
+wandb: fold1/epoch_seconds ▁▇█▅▅▄▃▂▁▂
 wandb:    fold1/train_loss ▄█▇▃▃▄▁▃▃▅
 wandb:      fold1/val_loss ▃▂█▃▂▁▂█▁▁
 wandb:   fold1/val_roc_auc ▅▄▅▇▄▅▁▆█▂
@@ -638,7 +638,7 @@ wandb:              device cpu
 wandb:     epochs_per_fold 10
 wandb:                  f1 0.22642
 wandb:         fold0/epoch 10
-wandb: fold0/epoch_seconds 8.85348
+wandb: fold0/epoch_seconds 3.59785
 wandb:    fold0/train_loss 0.66013
 wandb:      fold0/val_loss 0.62498
 wandb:   fold0/val_roc_auc 0.68387
@@ -646,8 +646,8 @@ wandb:         fold1/epoch 10
 wandb:                 +28 ...
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261128_001752-bu95oi78
-wandb: Find logs at: ./wandb/offline-run-20261128_001752-bu95oi78/logs
+wandb: wandb sync wandb/offline-run-20261128_075318-yvpczgp2
+wandb: Find logs at: ./wandb/offline-run-20261128_075318-yvpczgp2/logs
 {
   "roc_auc": 0.507,
   "pr_auc": 0.16,
@@ -662,8 +662,8 @@ wandb: Find logs at: ./wandb/offline-run-20261128_001752-bu95oi78/logs
   "folds": 5,
   "train_pairs": 178,
   "parameters": 73097,
-  "mean_epoch_seconds": 9.429951631660806,
-  "total_cv_seconds": 473.67459512496134
+  "mean_epoch_seconds": 3.731968657520483,
+  "total_cv_seconds": 187.58936062600696
 }
 shutdown can only be called once
 
@@ -672,22 +672,22 @@ shutdown can only be called once
 ==============================================================================
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261128_002556-elzkmf2n
+wandb: Run data is saved locally in wandb/offline-run-20261128_075630-usyd2sce
 wandb: View this run in the terminal with `wandb leet`
-fold 0: val ROC-AUC 0.671 (156 s)
-fold 1: val ROC-AUC 0.684 (140 s)
-fold 2: val ROC-AUC 0.240 (122 s)
-fold 3: val ROC-AUC 0.687 (78 s)
-fold 4: val ROC-AUC 0.400 (72 s)
+fold 0: val ROC-AUC 0.671 (38 s)
+fold 1: val ROC-AUC 0.684 (37 s)
+fold 2: val ROC-AUC 0.240 (37 s)
+fold 3: val ROC-AUC 0.687 (38 s)
+fold 4: val ROC-AUC 0.400 (41 s)
 wandb: 
 wandb: Run history:
 wandb:         fold0/epoch ▁▂▃▃▄▅▆▆▇█
-wandb: fold0/epoch_seconds ▁▁▂▃▂▁▁▂▆█
+wandb: fold0/epoch_seconds █▅▄▁▃▃▂▃▃▂
 wandb:    fold0/train_loss ██▆▆▄▅▄▆▄▁
 wandb:      fold0/val_loss ▃█▄▁▄▅▁▆▃▂
 wandb:   fold0/val_roc_auc ▁▄▆████▇▇█
 wandb:         fold1/epoch ▁▂▃▃▄▅▆▆▇█
-wandb: fold1/epoch_seconds █▃▂▃▂▁▁▁▁▄
+wandb: fold1/epoch_seconds ▃▂▃▄█▆▃▁▅▁
 wandb:    fold1/train_loss ██▅▅▅▃▁▄▂▁
 wandb:      fold1/val_loss ▃▃▃▁▆▃▁█▁▂
 wandb:   fold1/val_roc_auc ▃▃▅▃▆▅▁▆█▆
@@ -699,7 +699,7 @@ wandb:              device cpu
 wandb:     epochs_per_fold 10
 wandb:                  f1 0.22
 wandb:         fold0/epoch 10
-wandb: fold0/epoch_seconds 31.84394
+wandb: fold0/epoch_seconds 3.62667
 wandb:    fold0/train_loss 0.5918
 wandb:      fold0/val_loss 0.5056
 wandb:   fold0/val_roc_auc 0.67097
@@ -707,8 +707,8 @@ wandb:         fold1/epoch 10
 wandb:                 +28 ...
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261128_002556-elzkmf2n
-wandb: Find logs at: ./wandb/offline-run-20261128_002556-elzkmf2n/logs
+wandb: wandb sync wandb/offline-run-20261128_075630-usyd2sce
+wandb: Find logs at: ./wandb/offline-run-20261128_075630-usyd2sce/logs
 {
   "roc_auc": 0.523,
   "pr_auc": 0.166,
@@ -723,23 +723,23 @@ wandb: Find logs at: ./wandb/offline-run-20261128_002556-elzkmf2n/logs
   "folds": 5,
   "train_pairs": 178,
   "parameters": 73417,
-  "mean_epoch_seconds": 11.28383478251926,
-  "total_cv_seconds": 567.0216329990071
+  "mean_epoch_seconds": 3.7984836575196823,
+  "total_cv_seconds": 190.94879266698263
 }
 shutdown can only be called once
 
 ==============================================================================
 [tuning] python -m src.models.tune --trials 30 --wandb offline
 ==============================================================================
- metadata-only | logistic_regression  ROC-AUC 0.578 (3 s, 30 trials)
+ metadata-only | logistic_regression  ROC-AUC 0.578 (2 s, 30 trials)
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261128_003533-948noykt
+wandb: Run data is saved locally in wandb/offline-run-20261128_075948-3jaxwi6r
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
 wandb:         trial ▁▁▁▂▂▂▂▃▃▃▃▄▄▄▄▅▅▅▅▆▆▆▆▇▇▇▇███
-wandb: trial_roc_auc █▂█▇▁▇▆▇▆▆██████▇▁█▇▇███▇████▇
+wandb: trial_roc_auc █▁█▇▁▇▆▇▆▆██████▇▂█▇▇███▇████▇
 wandb: 
 wandb: Run summary:
 wandb:      accuracy 0.60112
@@ -752,12 +752,12 @@ wandb:         trial 29
 wandb: trial_roc_auc 0.56993
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261128_003533-948noykt
-wandb: Find logs at: ./wandb/offline-run-20261128_003533-948noykt/logs
- metadata-only | random_forest        ROC-AUC 0.616 (40 s, 30 trials)
+wandb: wandb sync wandb/offline-run-20261128_075948-3jaxwi6r
+wandb: Find logs at: ./wandb/offline-run-20261128_075948-3jaxwi6r/logs
+ metadata-only | random_forest        ROC-AUC 0.616 (26 s, 30 trials)
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261128_003613-ulfoju6c
+wandb: Run data is saved locally in wandb/offline-run-20261128_080014-9qg7yfsn
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
@@ -775,12 +775,12 @@ wandb:         trial 29
 wandb: trial_roc_auc 0.60444
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261128_003613-ulfoju6c
-wandb: Find logs at: ./wandb/offline-run-20261128_003613-ulfoju6c/logs
- metadata-only | gradient_boosting    ROC-AUC 0.655 (135 s, 30 trials)
+wandb: wandb sync wandb/offline-run-20261128_080014-9qg7yfsn
+wandb: Find logs at: ./wandb/offline-run-20261128_080014-9qg7yfsn/logs
+ metadata-only | gradient_boosting    ROC-AUC 0.655 (27 s, 30 trials)
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261128_003828-tdnfomwa
+wandb: Run data is saved locally in wandb/offline-run-20261128_080041-mhdkbddf
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
@@ -798,17 +798,17 @@ wandb:         trial 29
 wandb: trial_roc_auc 0.64915
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261128_003828-tdnfomwa
-wandb: Find logs at: ./wandb/offline-run-20261128_003828-tdnfomwa/logs
-      combined | logistic_regression  ROC-AUC 0.568 (2 s, 30 trials)
+wandb: wandb sync wandb/offline-run-20261128_080041-mhdkbddf
+wandb: Find logs at: ./wandb/offline-run-20261128_080041-mhdkbddf/logs
+      combined | logistic_regression  ROC-AUC 0.568 (1 s, 30 trials)
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261128_003831-ek7q5eba
+wandb: Run data is saved locally in wandb/offline-run-20261128_080043-qrdlhtjv
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
 wandb:         trial ▁▁▁▂▂▂▂▃▃▃▃▄▄▄▄▅▅▅▅▆▆▆▆▇▇▇▇███
-wandb: trial_roc_auc █▅██▅█▆█▇▇█████▁████▇███▅█████
+wandb: trial_roc_auc █▅██▄█▆██▇█████▁████▇███▄█████
 wandb: 
 wandb: Run summary:
 wandb:      accuracy 0.57303
@@ -821,12 +821,12 @@ wandb:         trial 29
 wandb: trial_roc_auc 0.56078
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261128_003831-ek7q5eba
-wandb: Find logs at: ./wandb/offline-run-20261128_003831-ek7q5eba/logs
-      combined | random_forest        ROC-AUC 0.643 (70 s, 30 trials)
+wandb: wandb sync wandb/offline-run-20261128_080043-qrdlhtjv
+wandb: Find logs at: ./wandb/offline-run-20261128_080043-qrdlhtjv/logs
+      combined | random_forest        ROC-AUC 0.643 (42 s, 30 trials)
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261128_003941-mnpy5sal
+wandb: Run data is saved locally in wandb/offline-run-20261128_080124-84plil5v
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
@@ -844,12 +844,12 @@ wandb:         trial 29
 wandb: trial_roc_auc 0.60078
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261128_003941-mnpy5sal
-wandb: Find logs at: ./wandb/offline-run-20261128_003941-mnpy5sal/logs
-      combined | gradient_boosting    ROC-AUC 0.648 (66 s, 30 trials)
+wandb: wandb sync wandb/offline-run-20261128_080124-84plil5v
+wandb: Find logs at: ./wandb/offline-run-20261128_080124-84plil5v/logs
+      combined | gradient_boosting    ROC-AUC 0.648 (13 s, 30 trials)
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261128_004047-z9rrpvx1
+wandb: Run data is saved locally in wandb/offline-run-20261128_080138-q5eqfjoh
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run history:
@@ -867,9 +867,9 @@ wandb:         trial 29
 wandb: trial_roc_auc 0.60052
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261128_004047-z9rrpvx1
-wandb: Find logs at: ./wandb/offline-run-20261128_004047-z9rrpvx1/logs
-Saved reports/tuning_results.csv and 16b_tuning_history.png
+wandb: wandb sync wandb/offline-run-20261128_080138-q5eqfjoh
+wandb: Find logs at: ./wandb/offline-run-20261128_080138-q5eqfjoh/logs
+Saved reports/03_modeling/tuning_results.csv and 16b_tuning_history.png
 shutdown can only be called once
 
 ==============================================================================
@@ -892,20 +892,20 @@ gradient_boosting    smote         ROC-AUC 0.607 ± 0.033  recall@0.5 0.22  Brie
 gradient_boosting    random_under  ROC-AUC 0.596 ± 0.064  recall@0.5 0.63  Brier 0.313
 
 Best: random_forest + random_under (ROC-AUC 0.620 ± 0.046)
-Saved reports/imbalance_results.csv and 20_imbalance_strategies.png
+Saved reports/03_modeling/imbalance_results.csv and 20_imbalance_strategies.png
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261128_004404-dq9j69g4
+wandb: Run data is saved locally in wandb/offline-run-20261128_080232-b2v83e6a
 wandb: View this run in the terminal with `wandb leet`
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261128_004404-dq9j69g4
-wandb: Find logs at: ./wandb/offline-run-20261128_004404-dq9j69g4/logs
+wandb: wandb sync wandb/offline-run-20261128_080232-b2v83e6a
+wandb: Find logs at: ./wandb/offline-run-20261128_080232-b2v83e6a/logs
 shutdown can only be called once
 
 ==============================================================================
 [comparison] python -m src.visualization.model_comparison 
 ==============================================================================
-Saved reports/figures/16_model_comparison.png
+Saved reports/03_modeling/figures/16_model_comparison.png
 
 ==============================================================================
 [monitoring] python -m src.monitoring.drift 
@@ -923,7 +923,7 @@ days_since_prev 0.2888        0.1982        0.1690     0.2259         -0.150  al
     ses_imputed 0.2875        0.1168        0.1331     0.4957          0.898  alert
 cnn_mri (out-of-fold, train): ROC-AUC 0.520, Brier 0.304, subgroups {'sex': {'female': 0.599, 'male': 0.425}, 'age_band': {'<70': 0.554, '70-79': 0.458, '80+': 0.582}} -> alert
 cnn_multimodal (out-of-fold, train): ROC-AUC 0.522, Brier 0.288, subgroups {'sex': {'female': 0.594, 'male': 0.431}, 'age_band': {'<70': 0.571, '70-79': 0.448, '80+': 0.59}} -> alert
-Saved reports/monitoring_report.json
+Saved reports/05_deployment_monitoring/monitoring_report.json
 
 ==============================================================================
 [final-eval] python -m src.models.final_evaluation 
@@ -937,7 +937,7 @@ src/models/cnn.py:37: UserWarning: The given NumPy array is not writable, and Py
   3D CNN + metadata | MRI volume + metadata, seed 42: test ROC-AUC 0.641
   3D CNN + metadata | MRI volume + metadata, seed 43: test ROC-AUC 0.645
   3D CNN + metadata | MRI volume + metadata, seed 44: test ROC-AUC 0.744
-Saved reports/test_results.csv, reports/test_predictions.csv, reports/test_summary.json
+Saved reports/04_evaluation/test_results.csv, reports/04_evaluation/test_predictions.csv, reports/04_evaluation/test_summary.json
 
 === Test results (ROC-AUC with 95% patient-bootstrap CI) ===
                                       model  selected  cv_roc_auc  test_roc_auc  roc_auc_ci_low  roc_auc_ci_high  test_pr_auc  test_brier
@@ -993,28 +993,28 @@ Saved test_paired_bootstrap.csv, test_sensitivity_qc.csv, 17_test_roc_auc.png, 1
 [nested-cv] python -m src.models.nested_cv --trials 30 --wandb offline
 ==============================================================================
 All patients: 150, pairs: 223, declines: 31; 30 trials per model and fold
-  fold 0 | logistic_regression  strategy random_over   inner 0.589  outer 0.803  (4 s)
-  fold 0 | random_forest        strategy random_over   inner 0.652  outer 0.752  (43 s)
-  fold 0 | gradient_boosting    strategy none          inner 0.647  outer 0.726  (62 s)
-  fold 1 | logistic_regression  strategy class_weight  inner 0.692  outer 0.611  (2 s)
-  fold 1 | random_forest        strategy random_over   inner 0.788  outer 0.679  (39 s)
-  fold 1 | gradient_boosting    strategy random_over   inner 0.803  outer 0.701  (202 s)
-  fold 2 | logistic_regression  strategy none          inner 0.694  outer 0.439  (2 s)
-  fold 2 | random_forest        strategy random_over   inner 0.721  outer 0.539  (49 s)
-  fold 2 | gradient_boosting    strategy smote         inner 0.742  outer 0.660  (90 s)
-  fold 3 | logistic_regression  strategy random_under  inner 0.592  outer 0.675  (2 s)
-  fold 3 | random_forest        strategy random_over   inner 0.658  outer 0.768  (35 s)
-  fold 3 | gradient_boosting    strategy random_over   inner 0.629  outer 0.807  (183 s)
-  fold 4 | logistic_regression  strategy random_under  inner 0.642  outer 0.741  (2 s)
-  fold 4 | random_forest        strategy random_under  inner 0.621  outer 0.748  (46 s)
-  fold 4 | gradient_boosting    strategy class_weight  inner 0.610  outer 0.714  (146 s)
+  fold 0 | logistic_regression  strategy random_over   inner 0.589  outer 0.803  (2 s)
+  fold 0 | random_forest        strategy random_over   inner 0.652  outer 0.752  (27 s)
+  fold 0 | gradient_boosting    strategy none          inner 0.647  outer 0.726  (16 s)
+  fold 1 | logistic_regression  strategy class_weight  inner 0.691  outer 0.611  (1 s)
+  fold 1 | random_forest        strategy random_over   inner 0.788  outer 0.679  (24 s)
+  fold 1 | gradient_boosting    strategy random_over   inner 0.803  outer 0.701  (35 s)
+  fold 2 | logistic_regression  strategy none          inner 0.694  outer 0.439  (1 s)
+  fold 2 | random_forest        strategy random_over   inner 0.721  outer 0.539  (30 s)
+  fold 2 | gradient_boosting    strategy smote         inner 0.742  outer 0.660  (17 s)
+  fold 3 | logistic_regression  strategy random_under  inner 0.594  outer 0.680  (1 s)
+  fold 3 | random_forest        strategy random_over   inner 0.658  outer 0.768  (21 s)
+  fold 3 | gradient_boosting    strategy random_over   inner 0.629  outer 0.807  (31 s)
+  fold 4 | logistic_regression  strategy random_under  inner 0.644  outer 0.741  (1 s)
+  fold 4 | random_forest        strategy random_under  inner 0.621  outer 0.748  (28 s)
+  fold 4 | gradient_boosting    strategy class_weight  inner 0.610  outer 0.714  (26 s)
 
 === Pooled nested-CV results ===
                           model  roc_auc  roc_auc_ci_low  roc_auc_ci_high  roc_auc_fold_sd  pr_auc  brier  recall@youden  precision@youden
                   random_forest    0.694           0.580            0.791            0.095   0.298  0.177          0.581             0.247
               gradient_boosting    0.672           0.566            0.770            0.054   0.263  0.152          0.774             0.224
-protocol (best family per fold)    0.667           0.559            0.763            0.044   0.271  0.182          0.710             0.289
-            logistic_regression    0.625           0.513            0.737            0.140   0.230  0.221          0.645             0.211
+protocol (best family per fold)    0.668           0.559            0.763            0.044   0.271  0.182          0.710             0.286
+            logistic_regression    0.623           0.510            0.736            0.140   0.228  0.223          0.677             0.216
 
 Family and strategy chosen in each outer fold:
  outer_fold               model     strategy  inner_roc_auc  outer_roc_auc
@@ -1022,43 +1022,21 @@ Family and strategy chosen in each outer fold:
           1   gradient_boosting  random_over          0.803          0.701
           2   gradient_boosting        smote          0.742          0.660
           3       random_forest  random_over          0.658          0.768
-          4 logistic_regression random_under          0.642          0.741
+          4 logistic_regression random_under          0.644          0.741
 
 Saved nested_cv_results.csv, nested_cv_folds.csv, nested_cv_predictions.csv, 19_nested_cv.png
 wandb: Tracking run with wandb version 0.31.0
 wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
-wandb: Run data is saved locally in wandb/offline-run-20261128_011115-psf3iwvn
+wandb: Run data is saved locally in wandb/offline-run-20261128_081155-hljzep8m
 wandb: View this run in the terminal with `wandb leet`
 wandb: 
 wandb: Run summary:
-wandb: protocol_roc_auc 0.66742
+wandb: protocol_roc_auc 0.66759
 wandb: 
 wandb: You can sync this run to the cloud by running:
-wandb: wandb sync wandb/offline-run-20261128_011115-psf3iwvn
-wandb: Find logs at: ./wandb/offline-run-20261128_011115-psf3iwvn/logs
+wandb: wandb sync wandb/offline-run-20261128_081155-hljzep8m
+wandb: Find logs at: ./wandb/offline-run-20261128_081155-hljzep8m/logs
 shutdown can only be called once
-
-==============================================================================
-All steps finished.
-  checkpoint1       0.0 min
-  mri-tables        4.6 min
-  dataset           0.0 min
-  eda               0.2 min
-  volumes           2.2 min
-  baselines         1.0 min
-  cnn-mri          12.2 min
-  cnn-multimodal   10.7 min
-  cnn-mri-os        8.1 min
-  cnn-multimodal-os   9.6 min
-  tuning            5.4 min
-  imbalance         3.3 min
-  comparison        0.0 min
-  monitoring        0.0 min
-  final-eval       11.8 min
-  nested-cv        15.3 min
-  total            84.4 min
-Pipeline run started 2026-11-28T01:11:34
-Steps: oasis3-dataset, external-eval
 
 ==============================================================================
 [oasis3-dataset] python -m src.data.make_oasis3_dataset 
@@ -1106,6 +1084,22 @@ Saved external_oasis3_results.csv, external_oasis3_drift.csv, external_oasis3_re
 
 ==============================================================================
 All steps finished.
+  checkpoint1       0.0 min
+  mri-tables        1.7 min
+  dataset           0.0 min
+  eda               0.1 min
+  volumes           1.0 min
+  baselines         0.2 min
+  cnn-mri           3.5 min
+  cnn-multimodal    3.1 min
+  cnn-mri-os        3.2 min
+  cnn-multimodal-os   3.3 min
+  tuning            1.9 min
+  imbalance         0.9 min
+  comparison        0.0 min
+  monitoring        0.0 min
+  final-eval        4.8 min
+  nested-cv         4.5 min
   oasis3-dataset    0.0 min
-  external-eval     0.6 min
-  total             0.6 min
+  external-eval     0.2 min
+  total            28.6 min

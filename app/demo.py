@@ -41,7 +41,7 @@ def train_model():
     df = pd.read_csv(config.ML_READY_CSV)
     train = df[df["split"] == "train"]  # training patients only; test set stays untouched
 
-    # Exact best settings found by Optuna (reports/tuning_results.csv), so the app
+    # Exact best settings found by Optuna (reports/03_modeling/tuning_results.csv), so the app
     # and the reports always use the same model
     tuned = pd.read_csv(config.TUNING_RESULTS_CSV).query(
         "feature_set == 'metadata-only' and model == 'gradient_boosting'")
@@ -160,7 +160,7 @@ def screening_threshold():
 
 def held_out_result() -> str:
     """Test ROC-AUC of this model on the held-out patients, if the evaluation has run."""
-    path = config.REPORTS_DIR / "test_results.csv"
+    path = config.TEST_RESULTS_CSV
     if not path.exists():
         return ""
     row = pd.read_csv(path).query("selected == True")

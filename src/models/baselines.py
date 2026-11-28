@@ -14,9 +14,9 @@ Feature sets:
     combined                metadata + the MRI scan measure from the raw scans
 
 Outputs:
-    reports/baseline_results.csv
-    reports/figures/15_baseline_comparison.png
-    reports/figures/15b_baseline_confusion_matrix.png
+    reports/03_modeling/baseline_results.csv
+    reports/03_modeling/figures/15_baseline_comparison.png
+    reports/03_modeling/figures/15b_baseline_confusion_matrix.png
 
 Usage:
     python -m src.models.baselines
@@ -42,9 +42,9 @@ from sklearn.preprocessing import StandardScaler
 from src import config
 from src.models.evaluate import evaluate_model
 
-BASELINE_RESULTS_CSV = config.REPORTS_DIR / "baseline_results.csv"
-COMPARISON_FIGURE = config.FIGURES_DIR / "15_baseline_comparison.png"
-CONFUSION_FIGURE = config.FIGURES_DIR / "15b_baseline_confusion_matrix.png"
+BASELINE_RESULTS_CSV = config.BASELINE_RESULTS_CSV
+COMPARISON_FIGURE = config.MODELING_FIGURES / "15_baseline_comparison.png"
+CONFUSION_FIGURE = config.MODELING_FIGURES / "15b_baseline_confusion_matrix.png"
 
 FEATURE_SETS = {
     "metadata-only": config.MODEL_METADATA_FEATURES,
@@ -142,7 +142,7 @@ def main() -> None:
           f"declined: {train[config.TARGET_COLUMN].sum()} ({train[config.TARGET_COLUMN].mean():.1%})")
 
     results = run_baselines(args.wandb)
-    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    config.MODELING_FIGURES.mkdir(parents=True, exist_ok=True)
     results.to_csv(BASELINE_RESULTS_CSV, index=False)
     plot_comparison(results)
     print(results.to_string(index=False))

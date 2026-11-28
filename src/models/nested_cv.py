@@ -25,10 +25,10 @@ SES was imputed with training-split statistics when the dataset was built;
 it affects 19 visits and does not use the target.
 
 Outputs:
-    reports/nested_cv_results.csv       pooled metrics per family + the protocol
-    reports/nested_cv_folds.csv         per outer fold: chosen settings and scores
-    reports/nested_cv_predictions.csv   outer-fold risk of every visit pair
-    reports/figures/19_nested_cv.png
+    reports/04_evaluation/nested_cv_results.csv       pooled metrics per family + the protocol
+    reports/04_evaluation/nested_cv_folds.csv         per outer fold: chosen settings and scores
+    reports/04_evaluation/nested_cv_predictions.csv   outer-fold risk of every visit pair
+    reports/04_evaluation/figures/19_nested_cv.png
 
 Usage:
     python -m src.models.nested_cv               # 30 trials per model and fold (~15 min)
@@ -55,10 +55,10 @@ from src.models.imbalance import (FEATURES, STRATEGIES, build_pipeline, grouped_
                                   oof_predictions)
 from src.models.tune import MODEL_SPACES
 
-RESULTS_CSV = config.REPORTS_DIR / "nested_cv_results.csv"
-FOLDS_CSV = config.REPORTS_DIR / "nested_cv_folds.csv"
-PREDICTIONS_CSV = config.REPORTS_DIR / "nested_cv_predictions.csv"
-FIGURE = config.FIGURES_DIR / "19_nested_cv.png"
+RESULTS_CSV = config.EVALUATION_DIR / "nested_cv_results.csv"
+FOLDS_CSV = config.EVALUATION_DIR / "nested_cv_folds.csv"
+PREDICTIONS_CSV = config.EVALUATION_DIR / "nested_cv_predictions.csv"
+FIGURE = config.EVALUATION_FIGURES / "19_nested_cv.png"
 PROTOCOL = "protocol (best family per fold)"
 
 
@@ -151,7 +151,7 @@ def plot(results: pd.DataFrame) -> None:
     ax.set_xlabel("ROC-AUC, pooled over 5 outer folds (all 150 patients, 31 declines)")
     ax.set_title("Nested patient-grouped CV with 95% patient-bootstrap CI")
     fig.tight_layout()
-    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    config.EVALUATION_FIGURES.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURE, dpi=150)
     plt.close(fig)
 

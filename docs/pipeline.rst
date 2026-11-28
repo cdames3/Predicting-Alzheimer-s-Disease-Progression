@@ -7,7 +7,7 @@ from the repository root:
 .. code-block:: bash
 
    pip install -r requirements.txt
-   python -m src.pipeline            # all steps (~75 min on an M2 laptop CPU)
+   python -m src.pipeline            # all steps (~30 min on an M2 laptop CPU)
    python -m src.pipeline --list     # show the steps
    python -m src.pipeline --from tuning
    python -m src.pipeline --only final-eval external-eval
@@ -15,7 +15,7 @@ from the repository root:
 
 The runner (:mod:`src.pipeline`) starts each step as ``python -m <module>``,
 stops at the first failure, and writes everything printed to
-``reports/pipeline_run.txt``.
+``reports/06_final/pipeline_run.txt``.
 
 Steps
 -----

@@ -40,7 +40,7 @@ FEATURE_SETS = {
     "metadata-only": config.MODEL_METADATA_FEATURES,
     "combined": config.MODEL_METADATA_FEATURES + config.MRI_SCAN_FEATURES,
 }
-HISTORY_FIGURE = config.FIGURES_DIR / "16b_tuning_history.png"
+HISTORY_FIGURE = config.MODELING_FIGURES / "16b_tuning_history.png"
 
 
 def logistic_regression(trial: optuna.Trial):
@@ -114,7 +114,7 @@ def plot_history(studies: dict[tuple[str, str], optuna.Study]) -> None:
     axes[0][0].legend(loc="lower right")
     fig.suptitle("Optuna TPE optimization history")
     fig.tight_layout()
-    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    config.MODELING_FIGURES.mkdir(parents=True, exist_ok=True)
     fig.savefig(HISTORY_FIGURE, dpi=150)
     plt.close(fig)
 

@@ -19,12 +19,12 @@ Protocol: **repeated** patient-grouped stratified 5-fold CV on the training
 patients (5 repeats with different patient shuffles = 25 fits per model and
 strategy). Repeating the CV gives a mean and a standard deviation, so small
 differences can be told apart from noise. The hyperparameters are the tuned
-ones from ``reports/tuning_results.csv``; the nested CV
+ones from ``reports/03_modeling/tuning_results.csv``; the nested CV
 (``src.models.nested_cv``) tunes the strategy together with them.
 
 Outputs:
-    reports/imbalance_results.csv
-    reports/figures/20_imbalance_strategies.png
+    reports/03_modeling/imbalance_results.csv
+    reports/03_modeling/figures/20_imbalance_strategies.png
 
 Usage:
     python -m src.models.imbalance
@@ -59,8 +59,8 @@ FEATURES = config.MODEL_METADATA_FEATURES
 # Binary inputs: SMOTE-NC copies them from a neighbor instead of interpolating.
 CATEGORICAL = ["sex_male", "ses_imputed", "has_prev_visit"]
 
-RESULTS_CSV = config.REPORTS_DIR / "imbalance_results.csv"
-FIGURE = config.FIGURES_DIR / "20_imbalance_strategies.png"
+RESULTS_CSV = config.MODELING_DIR / "imbalance_results.csv"
+FIGURE = config.MODELING_FIGURES / "20_imbalance_strategies.png"
 
 
 def make_sampler(strategy: str, features: list[str], seed: int = config.RANDOM_STATE):
@@ -168,7 +168,7 @@ def plot(results: pd.DataFrame) -> None:
     ax.set_title("Imbalance strategies, metadata-only models (training patients)")
     ax.legend(ncol=len(STRATEGIES), fontsize=8, loc="upper left")
     fig.tight_layout()
-    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    config.MODELING_FIGURES.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURE, dpi=150)
     plt.close(fig)
 

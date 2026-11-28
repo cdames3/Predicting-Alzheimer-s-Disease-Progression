@@ -11,8 +11,8 @@ data preparation in ``src/data/``:
 3. First EDA: brain volume vs. CDR and age, and the earlier-visit features
    of patients who later declined vs. stayed stable.
 
-Outputs (in ``reports/checkpoint1/``, kept apart from ``reports/figures/``,
-which ``src.visualization.eda_report`` rebuilds from scratch):
+Outputs (in ``reports/01_business_data_understanding/``; the .png files go
+in its ``figures/`` subfolder):
     data_quality.txt               every table printed below
     01_target_balance.png          stable vs. declined visit pairs
     02_nwbv_by_cdr.png             brain volume by dementia rating
@@ -37,7 +37,8 @@ import seaborn as sns
 
 from src import config
 
-OUTPUT_DIR = config.REPORTS_DIR / "checkpoint1"
+OUTPUT_DIR = config.UNDERSTANDING_DIR
+FIGURE_DIR = config.UNDERSTANDING_FIGURES
 
 
 def build_pairs(df: pd.DataFrame) -> pd.DataFrame:
@@ -102,7 +103,7 @@ def target_summary(pairs: pd.DataFrame) -> None:
 def save(name: str) -> None:
     """Save the current figure into the output folder and close it."""
     plt.tight_layout()
-    plt.savefig(OUTPUT_DIR / name, dpi=150)
+    plt.savefig(FIGURE_DIR / name, dpi=150)
     plt.close()
 
 
@@ -138,8 +139,8 @@ def figures(df: pd.DataFrame, pairs: pd.DataFrame) -> None:
 
 
 def main() -> None:
-    """Run the Checkpoint 1 analysis; print it and save it to reports/checkpoint1/."""
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    """Run the Checkpoint 1 analysis; print it and save it to reports/01_business_data_understanding/."""
+    FIGURE_DIR.mkdir(parents=True, exist_ok=True)
     df = pd.read_csv(config.RAW_CSV)
     pairs = build_pairs(df)
 

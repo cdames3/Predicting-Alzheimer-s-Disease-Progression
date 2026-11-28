@@ -8,7 +8,7 @@ computed on the pooled out-of-fold probabilities with a 0.5 threshold.
 Every fold runs a fixed number of epochs (no early stopping on the
 validation fold), so the out-of-fold scores are not tuned on the data they
 are measured on. Per-epoch losses and the wall-clock time of each epoch are
-logged to Weights & Biases and summarized in ``reports/cnn_timing.json`` to
+logged to Weights & Biases and summarized in ``reports/03_modeling/cnn_timing.json`` to
 estimate the cost of the experiment plan.
 
 Usage:
@@ -248,7 +248,7 @@ def run_name(cfg: TrainConfig) -> str:
 
 
 def save_results(cfg: TrainConfig, result: dict) -> None:
-    """Append the CV metrics to the results table; write predictions and timing."""
+    """Save the CV metrics (one row per experiment), predictions and timing."""
     label = FEATURE_SET_NAMES[cfg.model]
     if cfg.sampler != "none":
         label = label.replace("(CNN)", f"(CNN, {cfg.sampler} sampling)")
@@ -257,12 +257,16 @@ def save_results(cfg: TrainConfig, result: dict) -> None:
            "epochs": cfg.epochs, "lr": cfg.lr, "batch_size": cfg.batch_size,
            "seconds": round(result["timing"]["total_cv_seconds"], 1),
            "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    # One row per experiment: a rerun replaces that experiment's previous row.
     path = config.CNN_RESULTS_CSV
-    table = pd.concat([pd.read_csv(path), pd.DataFrame([row])]) if path.exists() \
-        else pd.DataFrame([row])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    table = pd.DataFrame([row])
+    if path.exists():
+        previous = pd.read_csv(path)
+        table = pd.concat([previous[previous["feature_set"] != label], table])
     table.to_csv(path, index=False)
     result["predictions"].to_csv(
-        config.REPORTS_DIR / config.CNN_OOF_TEMPLATE.format(model=run_name(cfg)), index=False)
+        config.MODELING_DIR / config.CNN_OOF_TEMPLATE.format(model=run_name(cfg)), index=False)
 
     timing = json.loads(config.CNN_TIMING_JSON.read_text()) \
         if config.CNN_TIMING_JSON.exists() else {}
@@ -284,8 +288,8 @@ def plot_learning_curves(cfg: TrainConfig, histories: list) -> None:
     ax.set_title(f"Learning curves: {run_name(cfg)} (5 patient-grouped folds)")
     ax.legend()
     fig.tight_layout()
-    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-    fig.savefig(config.FIGURES_DIR / f"16c_cnn_learning_curves_{run_name(cfg)}.png", dpi=150)
+    config.MODELING_FIGURES.mkdir(parents=True, exist_ok=True)
+    fig.savefig(config.MODELING_FIGURES / f"16c_cnn_learning_curves_{run_name(cfg)}.png", dpi=150)
     plt.close(fig)
 
 

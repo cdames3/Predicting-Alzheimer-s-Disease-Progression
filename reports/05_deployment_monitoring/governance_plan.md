@@ -42,8 +42,8 @@ A model is re-evaluated (and retrained if needed) when any dataset check raises 
 
 | Card | File | Updated when |
 |---|---|---|
-| Dataset card | `reports/dataset_card.md` (attached to the EDA PDF) | New dataset version (hashes, rows, splits, preprocessing) |
-| Model card | `reports/model_card.md` | Every model that is compared in a checkpoint or selected as final |
+| Dataset card | `reports/02_data_preparation/dataset_card.md` (attached to the EDA PDF) | New dataset version (hashes, rows, splits, preprocessing) |
+| Model card | `reports/06_final/model_card.md` | Every model that is compared in a checkpoint or selected as final |
 
 - The **dataset card** follows the Hugging Face dataset card sections, extended with the Data Cards Playbook items for lineage and MRI quality.
 - The **model card** follows Mitchell et al. (2019), "Model Cards for Model Reporting": model details, intended use, factors, metrics, evaluation data, training data, quantitative analyses (overall and per subgroup), ethical considerations, and caveats.
@@ -56,7 +56,7 @@ A model is re-evaluated (and retrained if needed) when any dataset check raises 
 | In-code documentation | Every module under `src/` | Module docstring (purpose, inputs, outputs, usage command); a docstring for every public function and class; comments explain *why*, not *what* |
 | API reference | `docs/` (Sphinx, autodoc + napoleon) | Generated from the docstrings; build with `sphinx-build -b html docs docs/_build/html`, publishable on Read the Docs |
 | Pipeline guide | `README.md`, `docs/pipeline.rst` | Order of the commands to rebuild the data, train, tune, and monitor |
-| Reports | `reports/` | EDA PDF with the dataset card, model card, experiment plan, this plan, result tables |
+| Reports | `reports/` | One folder per CRISP-DM stage (index in `reports/README.md`): EDA PDF with the dataset card, model card, experiment plan, this plan, result tables |
 | Experiment log | Weights & Biases | Configuration, metrics, curves, and timing of every run |
 
 **Style:**

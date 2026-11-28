@@ -1,6 +1,6 @@
 # Model Card: Next-Visit Cognitive Decline (OASIS-2)
 
-Format: Mitchell et al. (2019), "Model Cards for Model Reporting". Version 1.0 (final). Every number below is produced by `python -m src.pipeline`; the full console output of that run is in `reports/pipeline_run.txt`.
+Format: Mitchell et al. (2019), "Model Cards for Model Reporting". Version 1.0 (final). Every number below is produced by `python -m src.pipeline`; the full console output of that run is in `reports/06_final/pipeline_run.txt`. Result files are listed by stage in `reports/README.md`.
 
 ## Model details
 
@@ -78,10 +78,10 @@ Every correction helps logistic regression a little over "none" (except SMOTE), 
 
 | Model | ROC-AUC [95% CI] | SD over outer folds | PR-AUC | Recall / precision @ Youden |
 |---|---|---|---|---|
-| **Protocol (best family per fold)** | **0.667 [0.56, 0.76]** | 0.044 | 0.271 | 0.71 / 0.29 |
-| Random forest | 0.694 [0.58, 0.79] | 0.095 | 0.298 | 0.58 / 0.25 |
+| **Protocol (best family per fold)** | **0.668 [0.56, 0.76]** | 0.044 | 0.271 | 0.71 / 0.29 |
+| Random forest | 0.694 [0.58, 0.79] | 0.094 | 0.298 | 0.58 / 0.25 |
 | Gradient boosting | 0.672 [0.57, 0.77] | 0.054 | 0.263 | 0.77 / 0.22 |
-| Logistic regression | 0.625 [0.51, 0.74] | 0.140 | 0.230 | 0.65 / 0.21 |
+| Logistic regression | 0.623 [0.51, 0.74] | 0.140 | 0.228 | 0.68 / 0.22 |
 
 The inner tuning chose a resampling strategy in all 5 outer folds (random oversampling 3x, SMOTE 1x, random undersampling 1x).
 
@@ -118,7 +118,7 @@ Subgroups hold few declines (5 to 14 in OASIS-2), so the gaps are recorded, not 
 
 ### Compute (Apple M2 CPU, 8 GB RAM)
 
-Full pipeline 84 min: CNN cross-validation 8 to 12 min per model, final evaluation 12 min (6 CNN fits), nested CV 15 min, tuning 5 min, raw MRI processing 7 min.
+Full pipeline 29 min on an otherwise idle machine (up to about 85 min when the laptop is busy): CNN cross-validation about 3 min per model, final evaluation 5 min (6 CNN fits), nested CV 5 min, tuning 2 min, raw MRI processing 3 min.
 
 ## Ethical considerations
 

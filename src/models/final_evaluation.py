@@ -25,13 +25,13 @@ metadata) was fixed before this step; the other models are scored for the
 comparison the project question asks for (MRI vs. metadata vs. both).
 
 Outputs:
-    reports/test_results.csv            one row per model: CV vs. test metrics, CIs
-    reports/test_predictions.csv        every model's predicted risk per test pair
-    reports/test_summary.json           protocol settings
-    reports/test_paired_bootstrap.csv   selected model vs. each other model
-    reports/test_sensitivity_qc.csv     ROC-AUC without QC-flagged MRI sessions
-    reports/figures/17_test_roc_auc.png        forest plot with 95% CIs
-    reports/figures/18_test_roc_confusion.png  ROC curves + confusion matrix
+    reports/04_evaluation/test_results.csv            one row per model: CV vs. test metrics, CIs
+    reports/04_evaluation/test_predictions.csv        every model's predicted risk per test pair
+    reports/04_evaluation/test_summary.json           protocol settings
+    reports/04_evaluation/test_paired_bootstrap.csv   selected model vs. each other model
+    reports/04_evaluation/test_sensitivity_qc.csv     ROC-AUC without QC-flagged MRI sessions
+    reports/04_evaluation/figures/17_test_roc_auc.png        forest plot with 95% CIs
+    reports/04_evaluation/figures/18_test_roc_confusion.png  ROC curves + confusion matrix
 
 Usage:
     python -m src.models.final_evaluation
@@ -61,13 +61,13 @@ from src.data.make_mri_volumes import load_volumes
 from src.models.train_cnn import TrainConfig, fit_and_predict, standardize
 from src.models.tune import FEATURE_SETS, MODEL_SPACES
 
-TEST_RESULTS_CSV = config.REPORTS_DIR / "test_results.csv"
-TEST_PREDICTIONS_CSV = config.REPORTS_DIR / "test_predictions.csv"
-TEST_SUMMARY_JSON = config.REPORTS_DIR / "test_summary.json"
-PAIRED_BOOTSTRAP_CSV = config.REPORTS_DIR / "test_paired_bootstrap.csv"
-SENSITIVITY_CSV = config.REPORTS_DIR / "test_sensitivity_qc.csv"
-FOREST_FIGURE = config.FIGURES_DIR / "17_test_roc_auc.png"
-ROC_FIGURE = config.FIGURES_DIR / "18_test_roc_confusion.png"
+TEST_RESULTS_CSV = config.TEST_RESULTS_CSV
+TEST_PREDICTIONS_CSV = config.EVALUATION_DIR / "test_predictions.csv"
+TEST_SUMMARY_JSON = config.EVALUATION_DIR / "test_summary.json"
+PAIRED_BOOTSTRAP_CSV = config.EVALUATION_DIR / "test_paired_bootstrap.csv"
+SENSITIVITY_CSV = config.EVALUATION_DIR / "test_sensitivity_qc.csv"
+FOREST_FIGURE = config.EVALUATION_FIGURES / "17_test_roc_auc.png"
+ROC_FIGURE = config.EVALUATION_FIGURES / "18_test_roc_confusion.png"
 
 N_BOOTSTRAP = 1000
 CNN_SEEDS = (42, 43, 44)
@@ -86,7 +86,7 @@ def load_splits() -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def tuned_tabular_models() -> dict[str, tuple]:
-    """Rebuild every tuned model from ``reports/tuning_results.csv``.
+    """Rebuild every tuned model from ``reports/03_modeling/tuning_results.csv``.
 
     Returns ``{name: (unfitted estimator, feature list)}``. The search space
     functions of ``src.models.tune`` are reused with Optuna's ``FixedTrial``,
@@ -196,7 +196,7 @@ def evaluate_cnns(train: pd.DataFrame, test: pd.DataFrame, epochs: int = 10) -> 
                                           test_vol, tab_test, y_test)
             seed_probs.append(probs)
             print(f"  {label}, seed {seed}: test ROC-AUC {roc_auc_score(y_test, probs):.3f}")
-        oof = pd.read_csv(config.REPORTS_DIR / config.CNN_OOF_TEMPLATE.format(model=model))
+        oof = pd.read_csv(config.MODELING_DIR / config.CNN_OOF_TEMPLATE.format(model=model))
         oof = train[["mri_id"]].merge(oof[["mri_id", "predicted_risk"]], on="mri_id", how="left")
         out[label] = {"family": "cnn", "oof": oof["predicted_risk"].to_numpy(),
                       "test": np.mean(seed_probs, axis=0),
@@ -353,7 +353,7 @@ def main() -> None:
     paired.round(4).to_csv(PAIRED_BOOTSTRAP_CSV)
     sensitivity = sensitivity_without_qc_flags(test, models)
     sensitivity.round(4).to_csv(SENSITIVITY_CSV, index=False)
-    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    config.EVALUATION_FIGURES.mkdir(parents=True, exist_ok=True)
     plot_forest(results)
     plot_roc_and_confusion(test, models, results)
 

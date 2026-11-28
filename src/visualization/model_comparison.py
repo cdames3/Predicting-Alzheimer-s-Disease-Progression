@@ -6,7 +6,7 @@ model) pair, and draws one horizontal bar per model with chance level as
 the reference line.
 
 Output:
-    reports/figures/16_model_comparison.png
+    reports/03_modeling/figures/16_model_comparison.png
 
 Usage:
     python -m src.visualization.model_comparison
@@ -18,8 +18,8 @@ from src import config
 from src.visualization.report_layout import (DECLINED_COLOR, STABLE_COLOR, TEXT_SECONDARY,
                                              plt, set_style)
 
-BASELINE_RESULTS = config.REPORTS_DIR / "baseline_results.csv"
-FIGURE = config.FIGURES_DIR / "16_model_comparison.png"
+BASELINE_RESULTS = config.BASELINE_RESULTS_CSV
+FIGURE = config.MODELING_FIGURES / "16_model_comparison.png"
 TUNED_COLOR = "#123c6e"  # darker shade of the baseline blue
 
 
@@ -63,7 +63,7 @@ def main() -> None:
     ax.legend(handles, ["Baseline", "Tuned (Optuna)", "3D CNN"], loc="lower right",
               frameon=False, fontsize=8)
     fig.tight_layout()
-    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    config.MODELING_FIGURES.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURE, dpi=150, bbox_inches="tight")
     print(f"Saved {FIGURE}")
 

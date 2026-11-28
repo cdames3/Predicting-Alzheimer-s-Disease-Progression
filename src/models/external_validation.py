@@ -21,10 +21,10 @@ Reported, per model and version:
 
 Outputs (aggregates only; per-participant predictions stay in data/interim/
 under the OASIS-3 data-use terms):
-    reports/external_oasis3_results.csv
-    reports/external_oasis3_drift.csv
-    reports/external_oasis3_report.json
-    reports/figures/21_external_oasis3.png
+    reports/04_evaluation/external_oasis3_results.csv
+    reports/04_evaluation/external_oasis3_drift.csv
+    reports/04_evaluation/external_oasis3_report.json
+    reports/04_evaluation/figures/21_external_oasis3.png
 
 Usage:
     python -m src.data.make_oasis3_dataset     # once, after downloading OASIS-3
@@ -53,11 +53,11 @@ from src.models.final_evaluation import (SELECTED_MODEL, patient_bootstrap,
 from src.monitoring.drift import (VALID_RANGES, calibration_table, feature_drift, label_drift,
                                   model_performance)
 
-RESULTS_CSV = config.REPORTS_DIR / "external_oasis3_results.csv"
-DRIFT_CSV = config.REPORTS_DIR / "external_oasis3_drift.csv"
-REPORT_JSON = config.REPORTS_DIR / "external_oasis3_report.json"
+RESULTS_CSV = config.EVALUATION_DIR / "external_oasis3_results.csv"
+DRIFT_CSV = config.EVALUATION_DIR / "external_oasis3_drift.csv"
+REPORT_JSON = config.EVALUATION_DIR / "external_oasis3_report.json"
 PREDICTIONS_CSV = config.INTERIM_DIR / "oasis3_predictions.csv"
-FIGURE = config.FIGURES_DIR / "21_external_oasis3.png"
+FIGURE = config.EVALUATION_FIGURES / "21_external_oasis3.png"
 FEATURES = config.MODEL_METADATA_FEATURES
 
 
@@ -140,7 +140,7 @@ def plot(curves: dict, results: pd.DataFrame, calibration: dict) -> None:
     axes[1].set_title("Calibration on OASIS-3")
     axes[1].legend(fontsize=8)
     fig.tight_layout()
-    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    config.EVALUATION_FIGURES.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURE, dpi=150)
     plt.close(fig)
 

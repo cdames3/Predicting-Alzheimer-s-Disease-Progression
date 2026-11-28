@@ -5,8 +5,8 @@
     "folds": 5,
     "train_pairs": 178,
     "parameters": 73097,
-    "mean_epoch_seconds": 14.372743128279689,
-    "total_cv_seconds": 721.6668961659889
+    "mean_epoch_seconds": 4.0408321042009625,
+    "total_cv_seconds": 203.53012608300196
   },
   "multimodal": {
     "device": "cpu",
@@ -14,8 +14,8 @@
     "folds": 5,
     "train_pairs": 178,
     "parameters": 73417,
-    "mean_epoch_seconds": 12.477034113178961,
-    "total_cv_seconds": 628.8363562080194
+    "mean_epoch_seconds": 3.5728679558786096,
+    "total_cv_seconds": 179.65380420797737
   },
   "mri_balanced": {
     "device": "cpu",
@@ -23,8 +23,8 @@
     "folds": 5,
     "train_pairs": 178,
     "parameters": 73097,
-    "mean_epoch_seconds": 9.429951631660806,
-    "total_cv_seconds": 473.67459512496134
+    "mean_epoch_seconds": 3.731968657520483,
+    "total_cv_seconds": 187.58936062600696
   },
   "multimodal_balanced": {
     "device": "cpu",
@@ -32,7 +32,7 @@
     "folds": 5,
     "train_pairs": 178,
     "parameters": 73417,
-    "mean_epoch_seconds": 11.28383478251926,
-    "total_cv_seconds": 567.0216329990071
+    "mean_epoch_seconds": 3.7984836575196823,
+    "total_cv_seconds": 190.94879266698263
   }
 }

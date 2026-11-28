@@ -3,7 +3,7 @@
 Each step is an ordinary script that can also be run on its own
 (``python -m <module>``); this runner calls them in order as separate
 processes, stops at the first failure, and writes everything they print to
-``reports/pipeline_run.txt`` so the outputs of a run are kept (a partial
+``reports/06_final/pipeline_run.txt`` so the outputs of a run are kept (a partial
 run with ``--only`` or ``--from`` is appended to it).
 
 Steps:
@@ -50,7 +50,7 @@ from datetime import datetime
 
 from src import config
 
-LOG_FILE = config.REPORTS_DIR / "pipeline_run.txt"
+LOG_FILE = config.PIPELINE_LOG
 
 # (name, module, extra arguments, reads the raw MRI archives, logs to W&B)
 STEPS = [
@@ -150,7 +150,7 @@ def main() -> None:
 
     steps = select_steps(args)
     check_inputs(steps)
-    config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    config.FINAL_DIR.mkdir(parents=True, exist_ok=True)
     timings = []
     # A partial run (--only / --from) is appended, so the log of the last full run is kept.
     with LOG_FILE.open("a" if args.only or args.start else "w") as log:
