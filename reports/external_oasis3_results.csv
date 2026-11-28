@@ -1,0 +1,7 @@
+model,version,selected,oasis2_cv_roc_auc,roc_auc,roc_auc_ci_low,roc_auc_ci_high,pr_auc,pr_auc_ci_low,pr_auc_ci_high,brier,brier_base_rate,youden_threshold,recall@youden,precision@youden,flagged_share@youden,recall@0.5,precision@0.5,flagged_share@0.5
+logistic_regression | metadata-only (tuned),raw,False,0.578,0.6065,0.5123,0.7023,0.132,0.0866,0.2097,0.242,0.071,0.394,0.6731,0.0986,0.5251,0.6154,0.1181,0.4009
+random_forest | metadata-only (tuned),raw,False,0.6157,0.5903,0.5032,0.6768,0.1097,0.0758,0.1698,0.1566,0.071,0.6178,0.0385,0.0541,0.0547,0.3077,0.1468,0.1612
+gradient_boosting | metadata-only (tuned),raw,True,0.6546,0.5551,0.4701,0.6458,0.0971,0.0671,0.1457,0.1505,0.071,0.1766,0.6346,0.0873,0.5592,0.25,0.1275,0.1509
+random_forest | metadata-only (tuned),harmonized,False,0.6157,0.6301,0.5484,0.7226,0.1213,0.0832,0.1845,0.1501,0.071,0.6178,0.1346,0.1228,0.0843,0.3077,0.1416,0.1672
+logistic_regression | metadata-only (tuned),harmonized,False,0.578,0.612,0.5179,0.7055,0.1396,0.0908,0.2272,0.2331,0.071,0.394,0.6731,0.1026,0.5044,0.6154,0.1217,0.3891
+gradient_boosting | metadata-only (tuned),harmonized,True,0.6546,0.6104,0.5264,0.7047,0.1291,0.0823,0.2121,0.1531,0.071,0.1766,0.6346,0.0912,0.5355,0.3654,0.1624,0.1731

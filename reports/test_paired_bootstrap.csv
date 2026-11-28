@@ -1,0 +1,9 @@
+model,mean_auc_gain_of_selected,ci_low,ci_high,p_selected_better,resamples
+logistic_regression | combined (tuned),-0.0557,-0.3077,0.2607,0.3196,995
+logistic_regression | metadata-only (tuned),-0.0289,-0.2596,0.2002,0.3809,995
+random_forest | metadata-only (tuned),-0.0271,-0.1685,0.0944,0.3417,995
+gradient_boosting | combined (tuned),0.0421,-0.1075,0.2,0.7075,995
+3D CNN + metadata | MRI volume + metadata,0.066,-0.2389,0.4249,0.6472,995
+random_forest | combined (tuned),0.0983,-0.1432,0.3696,0.7819,995
+dummy (always prior),0.2623,0.0813,0.4215,0.997,995
+3D CNN | MRI volume,0.2629,-0.0586,0.627,0.9377,995

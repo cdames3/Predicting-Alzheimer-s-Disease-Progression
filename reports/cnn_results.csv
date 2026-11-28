@@ -1,5 +1,10 @@
-feature_set,model,roc_auc,pr_auc,recall,precision,f1,accuracy,epochs,lr,batch_size,seconds,created_utc
-mri-volume + metadata (CNN),cnn_3d,0.517,0.203,0.48,0.148,0.226,0.539,10,0.001,8,542.8,2026-10-26T00:39:54+00:00
-mri-volume (CNN),cnn_3d,0.527,0.187,0.52,0.133,0.211,0.455,10,0.001,8,377.8,2026-10-26T00:49:30+00:00
-mri-volume (CNN),cnn_3d,0.52,0.166,0.6,0.149,0.238,0.461,10,0.001,8,328.1,2026-11-17T04:53:18+00:00
-mri-volume + metadata (CNN),cnn_3d,0.522,0.184,0.56,0.151,0.237,0.494,10,0.001,8,385.6,2026-11-17T04:59:44+00:00
+feature_set,model,roc_auc,pr_auc,recall,precision,f1,accuracy,epochs,lr,batch_size,seconds,created_utc,sampler
+mri-volume + metadata (CNN),cnn_3d,0.517,0.203,0.48,0.148,0.226,0.539,10,0.001,8,542.8,2026-10-26T00:39:54+00:00,
+mri-volume (CNN),cnn_3d,0.527,0.187,0.52,0.133,0.211,0.455,10,0.001,8,377.8,2026-10-26T00:49:30+00:00,
+mri-volume (CNN),cnn_3d,0.52,0.166,0.6,0.149,0.238,0.461,10,0.001,8,328.1,2026-11-17T04:53:18+00:00,
+mri-volume + metadata (CNN),cnn_3d,0.522,0.184,0.56,0.151,0.237,0.494,10,0.001,8,385.6,2026-11-17T04:59:44+00:00,
+mri-volume (CNN),cnn_3d,0.52,0.166,0.6,0.149,0.238,0.461,10,0.001,8,656.4,2026-11-28T04:40:35+00:00,
+mri-volume (CNN),cnn_3d,0.52,0.166,0.6,0.149,0.238,0.461,10,0.001,8,721.7,2026-11-28T05:07:03+00:00,none
+mri-volume + metadata (CNN),cnn_3d,0.522,0.184,0.56,0.151,0.237,0.494,10,0.001,8,628.8,2026-11-28T05:17:46+00:00,none
+"mri-volume (CNN, balanced sampling)",cnn_3d,0.507,0.16,0.48,0.148,0.226,0.539,10,0.001,8,473.7,2026-11-28T05:25:48+00:00,balanced
+"mri-volume + metadata (CNN, balanced sampling)",cnn_3d,0.523,0.166,0.44,0.147,0.22,0.562,10,0.001,8,567.0,2026-11-28T05:35:25+00:00,balanced

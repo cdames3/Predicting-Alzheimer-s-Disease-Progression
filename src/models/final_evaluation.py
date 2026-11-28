@@ -24,6 +24,15 @@ The model selected by cross-validation (tuned gradient boosting on
 metadata) was fixed before this step; the other models are scored for the
 comparison the project question asks for (MRI vs. metadata vs. both).
 
+Outputs:
+    reports/test_results.csv            one row per model: CV vs. test metrics, CIs
+    reports/test_predictions.csv        every model's predicted risk per test pair
+    reports/test_summary.json           protocol settings
+    reports/test_paired_bootstrap.csv   selected model vs. each other model
+    reports/test_sensitivity_qc.csv     ROC-AUC without QC-flagged MRI sessions
+    reports/figures/17_test_roc_auc.png        forest plot with 95% CIs
+    reports/figures/18_test_roc_confusion.png  ROC curves + confusion matrix
+
 Usage:
     python -m src.models.final_evaluation
 """
@@ -32,14 +41,19 @@ import ast
 import json
 from datetime import datetime, timezone
 
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
 import numpy as np
 import optuna
 import pandas as pd
 from sklearn.base import clone
 from sklearn.dummy import DummyClassifier
-from sklearn.metrics import (accuracy_score, average_precision_score, brier_score_loss,
-                             f1_score, precision_score, recall_score, roc_auc_score,
-                             roc_curve)
+from sklearn.metrics import (ConfusionMatrixDisplay, RocCurveDisplay, accuracy_score,
+                             average_precision_score, brier_score_loss, f1_score,
+                             precision_score, recall_score, roc_auc_score, roc_curve)
 from sklearn.model_selection import PredefinedSplit, cross_val_predict
 
 from src import config
@@ -50,6 +64,10 @@ from src.models.tune import FEATURE_SETS, MODEL_SPACES
 TEST_RESULTS_CSV = config.REPORTS_DIR / "test_results.csv"
 TEST_PREDICTIONS_CSV = config.REPORTS_DIR / "test_predictions.csv"
 TEST_SUMMARY_JSON = config.REPORTS_DIR / "test_summary.json"
+PAIRED_BOOTSTRAP_CSV = config.REPORTS_DIR / "test_paired_bootstrap.csv"
+SENSITIVITY_CSV = config.REPORTS_DIR / "test_sensitivity_qc.csv"
+FOREST_FIGURE = config.FIGURES_DIR / "17_test_roc_auc.png"
+ROC_FIGURE = config.FIGURES_DIR / "18_test_roc_confusion.png"
 
 N_BOOTSTRAP = 1000
 CNN_SEEDS = (42, 43, 44)
@@ -255,18 +273,104 @@ def save(test: pd.DataFrame, models: dict[str, dict], results: pd.DataFrame) -> 
     print(f"Saved {TEST_RESULTS_CSV}, {TEST_PREDICTIONS_CSV}, {TEST_SUMMARY_JSON}")
 
 
+def paired_bootstrap(boot: pd.DataFrame) -> pd.DataFrame:
+    """ROC-AUC gain of the selected model over every other model, per resample.
+
+    All models are scored on the same resamples, so the difference is paired.
+    """
+    wide = boot.pivot(index="draw", columns="model", values="roc_auc")
+    gain = (-wide.sub(wide[SELECTED_MODEL], axis=0)).drop(columns=SELECTED_MODEL)
+    return pd.DataFrame({"mean_auc_gain_of_selected": gain.mean(),
+                         "ci_low": gain.quantile(0.025), "ci_high": gain.quantile(0.975),
+                         "p_selected_better": (gain > 0).mean(),
+                         "resamples": len(wide)}).sort_values("mean_auc_gain_of_selected")
+
+
+def plot_forest(results: pd.DataFrame) -> None:
+    """Test ROC-AUC with its 95% bootstrap CI next to the CV estimate, per model."""
+    r = results.iloc[::-1].reset_index(drop=True)
+    fig, ax = plt.subplots(figsize=(9, 0.45 * len(r) + 1.2))
+    colors = r["family"].map({"tabular": "#2a78d6", "cnn": "#eb6834"})
+    ax.errorbar(r["test_roc_auc"], r.index,
+                xerr=[r["test_roc_auc"] - r["roc_auc_ci_low"],
+                      r["roc_auc_ci_high"] - r["test_roc_auc"]],
+                fmt="none", ecolor="gray", capsize=3)
+    ax.scatter(r["test_roc_auc"], r.index, color=colors, zorder=3,
+               label="test (held-out patients)")
+    ax.scatter(r["cv_roc_auc"], r.index, marker="x", color="black", zorder=3,
+               label="CV (training patients)")
+    ax.axvline(0.5, color="gray", linestyle="--", linewidth=1)
+    ax.set_yticks(r.index, [m + ("  * selected" if s else "")
+                            for m, s in zip(r["model"], r["selected"])])
+    ax.set_xlabel("ROC-AUC")
+    ax.set_xlim(0, 1)
+    ax.legend(loc="lower left", fontsize=8)
+    ax.set_title("Held-out test ROC-AUC with 95% patient-bootstrap CI")
+    fig.tight_layout()
+    fig.savefig(FOREST_FIGURE, dpi=150)
+    plt.close(fig)
+
+
+def plot_roc_and_confusion(test: pd.DataFrame, models: dict[str, dict],
+                           results: pd.DataFrame) -> None:
+    """ROC curves of the main models and the selected model's confusion matrix.
+
+    The confusion matrix uses the Youden threshold chosen on the training
+    out-of-fold predictions, not on the test set.
+    """
+    y = test[config.TARGET_COLUMN].to_numpy()
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+    for name in [SELECTED_MODEL, "gradient_boosting | combined (tuned)",
+                 "3D CNN | MRI volume", "3D CNN + metadata | MRI volume + metadata"]:
+        if name in models:
+            RocCurveDisplay.from_predictions(y, models[name]["test"], name=name, ax=axes[0])
+    axes[0].plot([0, 1], [0, 1], "--", color="gray")
+    axes[0].set_title("ROC curves, held-out test patients")
+    axes[0].legend(fontsize=7, loc="lower right")
+
+    threshold = results.set_index("model").loc[SELECTED_MODEL, "youden_threshold"]
+    ConfusionMatrixDisplay.from_predictions(
+        y, (models[SELECTED_MODEL]["test"] >= threshold).astype(int),
+        display_labels=["stable", "declined"], ax=axes[1], colorbar=False)
+    axes[1].set_title(f"Selected model at Youden threshold {threshold:.2f}\n"
+                      "(chosen on training folds)")
+    fig.tight_layout()
+    fig.savefig(ROC_FIGURE, dpi=150)
+    plt.close(fig)
+
+
 def main() -> None:
-    """Run the full final evaluation and print the results table."""
+    """Run the full final evaluation, save every table and figure, print a summary."""
     train, test = load_splits()
     print(f"Train: {len(train)} pairs; test: {len(test)} pairs, "
           f"{test['subject_id'].nunique()} patients, {test[config.TARGET_COLUMN].sum()} declines")
     models = evaluate_tabular(train, test)
     models.update(evaluate_cnns(train, test))
-    results, _ = summarize(train, test, models)
+    results, boot = summarize(train, test, models)
     save(test, models, results)
-    cols = ["model", "cv_roc_auc", "test_roc_auc", "roc_auc_ci_low", "roc_auc_ci_high",
-            "test_pr_auc", "recall@youden", "precision@youden"]
-    print(results[cols].round(3).to_string(index=False))
+
+    paired = paired_bootstrap(boot)
+    paired.round(4).to_csv(PAIRED_BOOTSTRAP_CSV)
+    sensitivity = sensitivity_without_qc_flags(test, models)
+    sensitivity.round(4).to_csv(SENSITIVITY_CSV, index=False)
+    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    plot_forest(results)
+    plot_roc_and_confusion(test, models, results)
+
+    pd.set_option("display.width", 200)
+    print("\n=== Test results (ROC-AUC with 95% patient-bootstrap CI) ===")
+    print(results[["model", "selected", "cv_roc_auc", "test_roc_auc", "roc_auc_ci_low",
+                   "roc_auc_ci_high", "test_pr_auc", "test_brier"]].round(3).to_string(index=False))
+    print("\n=== Thresholds: 0.5 vs. Youden (chosen on training folds) ===")
+    print(results[["model", "recall@0.5", "precision@0.5", "flagged@0.5", "youden_threshold",
+                   "recall@youden", "precision@youden", "flagged@youden"]]
+          .round(3).to_string(index=False))
+    print(f"\n=== Paired bootstrap: selected model vs. each other model ===")
+    print(paired.round(3).to_string())
+    print("\n=== Sensitivity: without QC-flagged MRI sessions ===")
+    print(sensitivity.round(3).to_string(index=False))
+    print(f"\nSaved {PAIRED_BOOTSTRAP_CSV.name}, {SENSITIVITY_CSV.name}, "
+          f"{FOREST_FIGURE.name}, {ROC_FIGURE.name}")
 
 
 if __name__ == "__main__":

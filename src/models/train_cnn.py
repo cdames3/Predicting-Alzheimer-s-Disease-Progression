@@ -24,13 +24,18 @@ import time
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import torch
 from sklearn.metrics import (accuracy_score, average_precision_score, f1_score,
                              precision_score, recall_score, roc_auc_score)
 from torch import nn
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, WeightedRandomSampler
 
 from src import config
 from src.data.make_mri_volumes import load_volumes
@@ -51,6 +56,11 @@ class TrainConfig:
     dropout: float = 0.3
     channels: tuple[int, ...] = (8, 16, 32, 64)
     seed: int = config.RANDOM_STATE
+    # Imbalance strategy: "none" = class-weighted loss (pos_weight ~6);
+    # "balanced" = oversample declined pairs so each batch is about 50/50
+    # (with the random flips and shifts, repeated pairs are not identical)
+    # and use an unweighted loss.
+    sampler: str = "none"
     # Apple MPS is not used by default: its 3D convolution and pooling kernels
     # were 2.5x slower than the CPU for this network (M2, PyTorch 2.14).
     device: str = field(default_factory=lambda: "cuda" if torch.cuda.is_available() else "cpu")
@@ -126,14 +136,25 @@ def fit_and_predict(cfg: TrainConfig, train_volumes: np.ndarray, train_tabular: 
     torch.manual_seed(cfg.seed)
     n_tabular = 0 if train_tabular is None else train_tabular.shape[1]
     model = BrainCNN(n_tabular, cfg.channels, dropout=cfg.dropout).to(cfg.device)
-    pos_weight = torch.tensor((train_y == 0).sum() / max((train_y == 1).sum(), 1),
+    ratio = (train_y == 0).sum() / max((train_y == 1).sum(), 1)
+    pos_weight = torch.tensor(1.0 if cfg.sampler == "balanced" else ratio,
                               dtype=torch.float32, device=cfg.device)
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
 
     generator = torch.Generator().manual_seed(cfg.seed)
-    train_loader = DataLoader(VisitPairDataset(train_volumes, train_tabular, train_y, augment=True),
-                              batch_size=cfg.batch_size, shuffle=True, generator=generator)
+    train_set = VisitPairDataset(train_volumes, train_tabular, train_y, augment=True)
+    if cfg.sampler == "balanced":
+        # Each pair is drawn with probability 1 / (size of its class).
+        weights = np.where(train_y == 1, 1 / max((train_y == 1).sum(), 1),
+                           1 / max((train_y == 0).sum(), 1))
+        sampler = WeightedRandomSampler(torch.as_tensor(weights, dtype=torch.double),
+                                        num_samples=len(train_y), replacement=True,
+                                        generator=generator)
+        train_loader = DataLoader(train_set, batch_size=cfg.batch_size, sampler=sampler)
+    else:
+        train_loader = DataLoader(train_set, batch_size=cfg.batch_size, shuffle=True,
+                                  generator=generator)
     val_loader = (DataLoader(VisitPairDataset(val_volumes, val_tabular, val_y),
                              batch_size=cfg.batch_size) if val_volumes is not None else None)
 
@@ -221,9 +242,17 @@ def train_final_model(cfg: TrainConfig) -> None:
     print(f"Saved {path}")
 
 
+def run_name(cfg: TrainConfig) -> str:
+    """File-name key of one experiment: the model, plus the sampler if not default."""
+    return cfg.model if cfg.sampler == "none" else f"{cfg.model}_{cfg.sampler}"
+
+
 def save_results(cfg: TrainConfig, result: dict) -> None:
     """Append the CV metrics to the results table; write predictions and timing."""
-    row = {"feature_set": FEATURE_SET_NAMES[cfg.model], "model": "cnn_3d",
+    label = FEATURE_SET_NAMES[cfg.model]
+    if cfg.sampler != "none":
+        label = label.replace("(CNN)", f"(CNN, {cfg.sampler} sampling)")
+    row = {"feature_set": label, "model": "cnn_3d", "sampler": cfg.sampler,
            **{k: round(v, 3) for k, v in result["metrics"].items()},
            "epochs": cfg.epochs, "lr": cfg.lr, "batch_size": cfg.batch_size,
            "seconds": round(result["timing"]["total_cv_seconds"], 1),
@@ -233,12 +262,31 @@ def save_results(cfg: TrainConfig, result: dict) -> None:
         else pd.DataFrame([row])
     table.to_csv(path, index=False)
     result["predictions"].to_csv(
-        config.REPORTS_DIR / config.CNN_OOF_TEMPLATE.format(model=cfg.model), index=False)
+        config.REPORTS_DIR / config.CNN_OOF_TEMPLATE.format(model=run_name(cfg)), index=False)
 
     timing = json.loads(config.CNN_TIMING_JSON.read_text()) \
         if config.CNN_TIMING_JSON.exists() else {}
-    timing[cfg.model] = result["timing"]
+    timing[run_name(cfg)] = result["timing"]
     config.CNN_TIMING_JSON.write_text(json.dumps(timing, indent=2) + "\n")
+    plot_learning_curves(cfg, result["histories"])
+
+
+def plot_learning_curves(cfg: TrainConfig, histories: list) -> None:
+    """Mean train/validation loss per epoch over the folds (shaded = min to max)."""
+    h = pd.concat([pd.DataFrame(fold) for fold in histories])
+    fig, ax = plt.subplots(figsize=(6.5, 4))
+    for column, color in [("train_loss", "tab:blue"), ("val_loss", "tab:orange")]:
+        g = h.groupby("epoch")[column]
+        ax.plot(g.mean().index, g.mean(), color=color, label=column.replace("_", " "))
+        ax.fill_between(g.mean().index, g.min(), g.max(), color=color, alpha=0.15)
+    ax.set_xlabel("epoch")
+    ax.set_ylabel("weighted BCE loss")
+    ax.set_title(f"Learning curves: {run_name(cfg)} (5 patient-grouped folds)")
+    ax.legend()
+    fig.tight_layout()
+    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    fig.savefig(config.FIGURES_DIR / f"16c_cnn_learning_curves_{run_name(cfg)}.png", dpi=150)
+    plt.close(fig)
 
 
 def parse_args() -> tuple[TrainConfig, argparse.Namespace]:
@@ -253,6 +301,8 @@ def parse_args() -> tuple[TrainConfig, argparse.Namespace]:
     parser.add_argument("--dropout", type=float, default=defaults.dropout)
     parser.add_argument("--device", default=defaults.device)
     parser.add_argument("--seed", type=int, default=defaults.seed)
+    parser.add_argument("--sampler", choices=["none", "balanced"], default=defaults.sampler,
+                        help="imbalance strategy: weighted loss (none) or oversampling (balanced)")
     parser.add_argument("--wandb", choices=["online", "offline", "disabled"], default="offline",
                         help="offline runs can be uploaded later with `wandb sync wandb/`")
     parser.add_argument("--save-model", action="store_true",
@@ -260,7 +310,7 @@ def parse_args() -> tuple[TrainConfig, argparse.Namespace]:
     args = parser.parse_args()
     cfg = TrainConfig(model=args.model, epochs=args.epochs, batch_size=args.batch_size,
                       lr=args.lr, weight_decay=args.weight_decay, dropout=args.dropout,
-                      seed=args.seed, device=args.device)
+                      seed=args.seed, device=args.device, sampler=args.sampler)
     return cfg, args
 
 
@@ -271,7 +321,7 @@ def main() -> None:
     if args.wandb != "disabled":
         import wandb
         run = wandb.init(entity=config.WANDB_ENTITY, project=config.WANDB_PROJECT,
-                         name=f"cnn_3d | {FEATURE_SET_NAMES[cfg.model]}", group="cnn",
+                         name=f"cnn_3d | {run_name(cfg)}", group="cnn",
                          config=asdict(cfg), mode=args.wandb, dir=config.PROJECT_ROOT)
 
     result = cross_validate(cfg, log=run.log if run else None)

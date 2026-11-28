@@ -1,0 +1,89 @@
+=== Shape ===
+(373, 15)
+
+=== Patients and visits ===
+Patients: 150
+Visits: 373
+Patients by number of visits:
+count
+2    94
+3    43
+4     9
+5     4
+
+=== Missing values ===
+            missing  percent
+Subject ID        0      0.0
+MRI ID            0      0.0
+Group             0      0.0
+Visit             0      0.0
+MR Delay          0      0.0
+M/F               0      0.0
+Hand              0      0.0
+Age               0      0.0
+EDUC              0      0.0
+SES              19      5.1
+MMSE              2      0.5
+CDR               0      0.0
+eTIV              0      0.0
+nWBV              0      0.0
+ASF               0      0.0
+
+=== Summary statistics ===
+        Visit  MR Delay     Age    EDUC     SES    MMSE     CDR     eTIV    nWBV     ASF
+count  373.00    373.00  373.00  373.00  354.00  371.00  373.00   373.00  373.00  373.00
+mean     1.88    595.10   77.01   14.60    2.46   27.34    0.29  1488.13    0.73    1.20
+std      0.92    635.49    7.64    2.88    1.13    3.68    0.37   176.14    0.04    0.14
+min      1.00      0.00   60.00    6.00    1.00    4.00    0.00  1106.00    0.64    0.88
+25%      1.00      0.00   71.00   12.00    2.00   27.00    0.00  1357.00    0.70    1.10
+50%      2.00    552.00   77.00   15.00    2.00   29.00    0.00  1470.00    0.73    1.19
+75%      2.00    873.00   82.00   16.00    3.00   30.00    0.50  1597.00    0.76    1.29
+max      5.00   2639.00   98.00   23.00    5.00   30.00    2.00  2004.00    0.84    1.59
+
+=== Group ===
+Group
+Converted       37
+Demented       146
+Nondemented    190
+
+=== Hand ===
+Hand
+R    373
+
+=== CDR ===
+CDR
+0.0    206
+0.5    123
+1.0     41
+2.0      3
+
+=== Target: stable (0) vs. declined (1) at the next visit ===
+Visit pairs: 223
+declined
+0    192
+1     31
+Decline rate: 13.9%
+
+=== Earlier-visit nWBV median by outcome ===
+declined
+0    0.736
+1    0.727
+
+=== Feature means by outcome ===
+            Age   EDUC   SES   MMSE   CDR  nWBV  days_to_next
+declined                                                     
+0         75.99  14.63  2.47  27.86  0.24  0.74        708.79
+1         76.65  14.71  2.22  26.90  0.31  0.73        780.45
+
+=== Decline rate by CDR at the earlier visit ===
+declined    0   1  decline_rate_%
+CDR                              
+0.0       118  15            11.3
+0.5        57  13            18.6
+1.0        17   3            15.0
+
+=== Days to the next visit by outcome ===
+           mean  median    min
+declined                      
+0         709.0   674.0  182.0
+1         780.0   610.0  465.0
