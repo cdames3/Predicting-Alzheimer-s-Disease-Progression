@@ -31,6 +31,7 @@ The project follows the **CRISP-DM** process, organized into Agile sprints:
 - Deployment / Reporting
 
 ### Run the demo
+https://predicting-alzheimer-s-disease-progression-group5.streamlit.app/
 ```bash
 pip install -r requirements.txt
 streamlit run app/demo.py
