@@ -3,17 +3,18 @@
 
 import sys
 from pathlib import Path
+
+# Let this file find our project code in src/ (one folder up from app/)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import streamlit as st
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier
-from src import config
-from sklearn.model_selection import PredefinedSplit, cross_val_predict
 import altair as alt  # chart library that comes with Streamlit
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.model_selection import PredefinedSplit, cross_val_predict
+
+from src import config
 from src.visualization.model_comparison import load_results
-
-
-# Let this file find our project code in src/ (cuurently one folder up from app/)
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 # Page title and short description
 st.set_page_config(page_title="Cognitive Decline Risk", layout="centered")
