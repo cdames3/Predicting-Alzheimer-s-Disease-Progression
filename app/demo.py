@@ -17,15 +17,18 @@ from src import config
 from src.visualization.model_comparison import load_results
 
 # Page title and short description
-st.set_page_config(page_title="Cognitive Decline Risk", layout="centered")
-st.title("Predicting Cognitive Decline")
+st.set_page_config(page_title="Cognitive Decline Risk Demo", layout="centered")
+st.title("Predicting Next-Visit Cognitive Decline")
 st.write(
-    "Enter information from a patient's visit to estimate the risk that their "
-    "Clinical Dementia Rating (CDR) increases by the next visit."
+    "This research demo uses information from an earlier visit to estimate the model's "
+    "predicted probability that a patient's Clinical Dementia Rating (CDR) will increase "
+    "by the next visit."
 )
 
 # Required disclaimer: this is a class research project, not a critical medical tool
-st.caption("Research demo for DSCI 4350 (Group 5). Not for clinical use.")
+st.caption("DSCI 4350 Group 5 research project. For demonstration purposes only; "
+          "not intended for diagnosis, treatment, screening, or clinical decision-making."
+)
 
 # Inputs the model uses: the 18 metadata features (asf dropped, it duplicates etiv)
 FEATURES = config.MODEL_METADATA_FEATURES
@@ -54,14 +57,14 @@ def train_model():
 model, train = train_model()
 
 # Small note so the user knows which model is running
-st.info(f"Model: tuned gradient boosting on metadata, trained on {len(train)} visit pairs "
-        f"from {train['subject_id'].nunique()} patients.")
+st.info(f"Current Model: tuned metadata-only gradient boosting, trained on "
+        f"{len(train)} visit pairs from {train['subject_id'].nunique()} patients.")
 
 
 # ---------------------------------------------------------------- Input form
 DAYS_PER_YEAR = 365.25
 
-st.header("Patient information")
+st.header("Visit Information")
 
 # Current visit, in two columns
 col1, col2 = st.columns(2)
@@ -83,7 +86,7 @@ days_to_next = st.slider("Days until the next visit (prediction horizon)",
                          min_value=180, max_value=1700, value=690, step=30)
 
 # Previous visit (optional): used for the change-since-last-visit features
-has_prev = st.checkbox("Patient has a previous visit")
+has_prev = st.checkbox("Previous visit information available")
 if has_prev:
     p1, p2 = st.columns(2)
     with p1:
@@ -130,7 +133,7 @@ with st.expander("See the model inputs"):
     st.dataframe(patient.T.rename(columns={0: "value"}))
 
 # ---------------------------------------------------------------- Prediction
-st.header("Prediction")
+st.header("Model Output")
 
 # Model's risk score for this patient (0 to 1)
 risk = model.predict_proba(patient)[0, 1]
@@ -150,29 +153,29 @@ percentile = (reference_risks() < risk).mean() * 100
 
 # Same 0.5 cutoff used to compute recall and F1 in our evaluation
 if risk >= 0.5:
-    st.error("Flagged: higher risk of CDR increasing by the next visit")
+    st.error("Higher predicted probability of CDR increasing by the next visit")
 else:
-    st.success("Not flagged: lower risk of CDR increasing by the next visit")
+    st.success("Lower predicted probability of CDR increasing by the next visit")
 
 c1, c2 = st.columns(2)
-c1.metric("Risk score", f"{risk:.2f}")
+c1.metric("Predicted probability", f"{risk:.2f}")
 c2.metric("Higher than this % of training visit pairs", f"{percentile:.0f}%")
 
 st.caption(
-    "Risk score from 0 to 1; 0.5 or above is flagged. About 14% of visit pairs in our data "
-    "declined. The model's cross-validated ROC-AUC is 0.655, so predictions are uncertain "
-    "and meant to show how the model works, not to guide care."
+    "The output ranges from 0 to 1. A value of 0.5 or higher is flagged by the current "
+    "demo threshold. About 14% of visit pairs in the dataset declined. The model's "
+    "cross-validated ROC-AUC is 0.655, so this output should be interpreted only as a "
+    "demonstration of model behavior."
 )
 
 # ---------------------------------------------------------------- Model comparison
 st.header("Why this model?")
 
 st.write(
-    "We compared MRI-only, metadata-only, and combined (multimodal) models using "
-    "patient-grouped 5-fold cross-validation. The tuned metadata-only gradient boosting "
-    "model scored highest (ROC-AUC 0.655). Adding MRI did not improve prediction with "
-    "only 25 decline cases in training, and the first CNNs were near chance "
-    "(ROC-AUC about 0.52)."
+    "We compared MRI-only, metadata-only, and multimodal models using patient-grouped "
+    "5-fold cross-validation. The tuned metadata-only gradient boosting model currently "
+    "performs best with a ROC-AUC of 0.655. The first CNN prototypes remain near chance, "
+    "which likely reflects the small number of decline cases available for training."
 )
 
 # Same results our team's comparison figure uses (baseline, tuned, and CNN runs)
