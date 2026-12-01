@@ -1,9 +1,28 @@
 [theme]
 base = "light"
+
+[theme.light]
 primaryColor = "#183F42"
-backgroundColor = "#F9F9F9"
+backgroundColor = "#F4EFE6"
 secondaryBackgroundColor = "#FAF9F6"
 textColor = "#243033"
+chartCategoricalColors = ["#183F42", "#9FD3E3", "#A9D2C7", "#466B4F", "#D8D8D8"]
 
-[theme.sidebar]
+[theme.dark]
+primaryColor = "#9FD3E3"
+backgroundColor = "#132F31"
+secondaryBackgroundColor = "#1C4144"
+textColor = "#F4EFE6"
+chartCategoricalColors = ["#9FD3E3", "#A9D2C7", "#F4EFE6", "#6E9975", "#8AAEB8"]
+
+[theme.light.sidebar]
 backgroundColor = "#183F42"
+secondaryBackgroundColor = "#214D50"
+textColor = "#F4EFE6"
+primaryColor = "#9FD3E3"
+
+[theme.dark.sidebar]
+backgroundColor = "#10292B"
+secondaryBackgroundColor = "#183F42"
+textColor = "#F4EFE6"
+primaryColor = "#9FD3E3"
