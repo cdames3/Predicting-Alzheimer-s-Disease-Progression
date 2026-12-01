@@ -13,7 +13,7 @@ primaryColor = "#A6DAEA"
 backgroundColor = "#DCDCDC"
 secondaryBackgroundColor = "#DCDCDC"
 textColor = "#183C40"
-chartCategoricalColors = ["#799DA7", "#B0D5CD", "#9AA864", "#A6DAEA", "#426345"]
+chartCategoricalColors = ["#A6DAEA", "#B0D5CD", "#9AA864", "#799DA7", "#426345"]
 
 [theme.light.sidebar]
 backgroundColor = "#426345"
