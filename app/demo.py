@@ -22,7 +22,7 @@ st.set_page_config(page_title="Cognitive Decline Risk Demo", layout="centered")
 st.markdown("""
 <style>
     .stApp {
-        background-color: #f7f8fb;
+        background-color: #F4EFE6;
     }
 
     .block-container {
@@ -32,59 +32,61 @@ st.markdown("""
     }
 
     h1, h2, h3 {
-        color: #17365D;
+        color: #183F42;
     }
 
     .hero {
-        padding: 1.4rem 1.6rem;
+        padding: 1.5rem 1.7rem;
         border-radius: 18px;
-        background: white;
-        border: 1px solid #e5e7eb;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+        background: #FAF9F6;
+        border: 1px solid #D8D3CA;
+        box-shadow: 0 8px 22px rgba(24, 63, 66, 0.08);
         margin-bottom: 1.4rem;
     }
 
     .hero-tag {
-        color: #D96C2F;
+        color: #53777A;
         font-weight: 700;
         font-size: 0.9rem;
+        letter-spacing: 0.04em;
         margin-bottom: 0.4rem;
     }
 
     .hero-title {
         font-size: 2.3rem;
         font-weight: 800;
-        color: #17365D;
+        color: #183F42;
         line-height: 1.1;
         margin-bottom: 0.75rem;
     }
 
     .hero-text {
         font-size: 1.05rem;
-        color: #4b5563;
+        color: #445255;
         line-height: 1.6;
     }
 
     .model-card {
         padding: 1rem 1.2rem;
         border-radius: 14px;
-        background: #edf4fb;
-        border-left: 5px solid #2F75B5;
+        background: #DCECF3;
+        border-left: 5px solid #183F42;
+        color: #243033;
         margin: 1rem 0 1.5rem 0;
     }
 
     .result-card {
         padding: 1.3rem;
         border-radius: 16px;
-        background: white;
-        border: 1px solid #e5e7eb;
-        box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+        background: #FAF9F6;
+        border: 1px solid #D8D3CA;
+        box-shadow: 0 6px 18px rgba(24, 63, 66, 0.06);
         margin-bottom: 1rem;
     }
 
     .result-label {
         font-size: 0.9rem;
-        color: #6b7280;
+        color: #53777A;
         text-transform: uppercase;
         letter-spacing: 0.05em;
     }
@@ -92,24 +94,24 @@ st.markdown("""
     .result-value {
         font-size: 2rem;
         font-weight: 800;
-        color: #17365D;
+        color: #183F42;
     }
 
     .research-note {
-        padding: 0.9rem 1rem;
+        padding: 0.95rem 1.1rem;
         border-radius: 12px;
-        background: #fff7ed;
-        border-left: 4px solid #D96C2F;
-        color: #5b4636;
+        background: #DCECF3;
+        border-left: 4px solid #183F42;
+        color: #243033;
         margin-top: 1rem;
     }
 
     .footer {
         margin-top: 3rem;
         padding-top: 1rem;
-        border-top: 1px solid #d1d5db;
+        border-top: 1px solid #C8C3BA;
         text-align: center;
-        color: #6b7280;
+        color: #53777A;
         font-size: 0.85rem;
     }
 </style>
