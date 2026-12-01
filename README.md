@@ -3,28 +3,32 @@
 **Team:** Christina Dames, Cinthia Ochoa Torre, Rayna Alexandre-Petrie
 
 ## Project Question
-Can we use longitudinal brain MRI and patient metadata available at an earlier visit to predict how a patient's cognitive status related to Alzheimer's disease will change at a later visit?
+Can longitudinal brain MRI and patient metadata from an earlier visit help predict whether a patient's cognitive status will remain stable or decline by the next visit?
 
 ## Overview
-Most machine learning work on Alzheimer's disease focuses on detecting whether a patient *currently* shows signs of dementia. This project instead asks whether information from an earlier visit can predict whether a patient's cognitive status will **remain stable or decline** at a later visit.
+This project focuses on predicting **future cognitive change** rather than diagnosing a patient's current condition. Using information available at an earlier visit, we predict whether a patient's cognitive status will remain stable or decline at the next visit.
 
-Using longitudinal data from the **Open Access Series of Imaging Studies (OASIS)**, earlier visits are paired with later visits so the model learns from baseline information to predict future cognitive outcomes.
+Cognitive decline is defined using the **Clinical Dementia Rating (CDR)**. A visit pair is labeled as declined when the patient's CDR increases at the following visit; otherwise, it is labeled stable.
+
+Using longitudinal data from the **Open Access Series of Imaging Studies (OASIS-2)**, consecutive visits from the same patient are paired so that earlier-visit information can be used to predict the later outcome.
 
 ## Approach
-We compare three models:
-1. **MRI-only** – a convolutional neural network (CNN) extracts structural features from brain MRI scans.
-2. **Metadata-only** – uses variables such as age, sex, education, socioeconomic status, and earlier cognitive measurements.
-3. **Multimodal** – combines CNN-derived MRI features with patient metadata.
+We compare three modeling approaches:
+1. **MRI-only** – a 3D convolutional neural network (CNN) learns structural patterns directly from brain MRI scans.
+2. **Metadata-only** – tabular models use variables such as age, sex, education, socioeconomic status, cognitive measurements, brain-volume measures, and visit history.
+3. **Multimodal** – combines the MRI representation with patient metadata using late fusion.
 
-Comparing these models measures how much predictive value comes from imaging, patient metadata, and their combination.
+Comparing these approaches allows us to measure how much predictive value comes from MRI, metadata, and their combination.
 
-**Patient-level splitting** ensures visits from the same individual never appear in both training and test sets.
+**Patient-level splitting** ensures that visits from the same individual never appear across both training and testing data.
 
 ## Evaluation
-Models are evaluated on unseen patients using accuracy, precision, recall, F1-score, and ROC-AUC. Because decline may be less common than stability, F1-score, recall, and ROC-AUC are emphasized alongside accuracy.
+Models are evaluated on unseen patients using ROC-AUC, PR-AUC, precision, recall, F1-score, and accuracy.
+
+Because only 31 of 223 visit pairs are labeled as declined, accuracy alone can be misleading. ROC-AUC, recall, F1-score, and PR-AUC are therefore emphasized when comparing model performance.
 
 ## Methodology
-The project follows the **CRISP-DM** process, organized into Agile sprints:
+The project follows the **CRISP-DM** process, organized into Agile-style sprints:
 - Business & Data Understanding
 - Data Preparation
 - Modeling & Evaluation
@@ -36,7 +40,9 @@ https://predicting-alzheimer-s-disease-progression-group5.streamlit.app/
 pip install -r requirements.txt
 streamlit run app/demo.py
 ```
-Opens at `localhost:8501`. Enter a patient's visit information to see the predicted risk that their CDR increases by the next visit (tuned gradient boosting, metadata-only). Research demo only; not for clinical use.
+The app opens at `localhost:8501`. Enter sample visit information to view the model’s predicted probability of CDR increasing by the next visit. The demo uses the tuned gradient-boosting metadata model.
+
+Research demo only; not intended for clinical diagnosis, treatment, or patient-level decision-making.
 
 ## Repository Structure
 ```
@@ -80,27 +86,27 @@ Opens at `localhost:8501`. Enter a patient's visit information to see the predic
 ```
 
 ## Data
-Data comes from [OASIS](https://www.oasis-brains.org/) (OASIS-2 longitudinal study): a clinical CSV and the raw structural MRI scans, linked by `mri_id`.
+Data comes from [OASIS](https://www.oasis-brains.org/) using the OASIS-2 longitudinal study. The project combines a clinical/metadata CSV with raw structural MRI scans linked by `mri_id`.
 
 | File | Description |
 |---|---|
-| `oasis_longitudinal.csv` | Raw OASIS-2 clinical and MRI-derived measures (Kaggle copy, unmodified) |
-| `data/processed/oasis2_visit_pairs.csv` | ML-ready dataset: 223 visit pairs, 20 features (19 clinical + 1 MRI scan measure), MRI quality columns, target, patient-level splits |
+| `oasis_longitudinal.csv` | Raw OASIS-2 clinical and MRI-derived measures|
+| `data/processed/oasis2_visit_pairs.csv` | ML-ready dataset with 223 visit pairs, 20 features (19 clinical + 1 MRI scan measure), MRI quality columns, target, patient-level splits |
 | `data/processed/oasis2_visit_pairs_metadata.json` | Lineage, SHA-256 hashes, imputation values, feature lists, split statistics |
-| `data/processed/oasis2_mri_sessions.csv` | One row per MRI session (373): scan measures and quality flags; joins on `mri_id` |
-| `data/processed/oasis2_mri_scans.csv` | One row per raw MRI scan (1,367): header metadata, intensity, SNR, CSF proxy |
-| `data/processed/oasis2_mri_metadata.json` | Archive SHA-256 hashes, header variants, linkage to visits and pairs, QC list |
+| `data/processed/oasis2_mri_sessions.csv` | One row per MRI session (373) with scan measures and quality flags; joins on `mri_id` |
+| `data/processed/oasis2_mri_scans.csv` | One row per raw MRI scan (1,367) with header metadata, intensity measures, SNR, and CSF proxy |
+| `data/processed/oasis2_mri_metadata.json` | Archive SHA-256 hashes, header variants, linkage to visits and pairs, and QC list |
 | `reports/dataset_card.md` | Dataset card |
 | `reports/EDA_Report_MRIandCvs.pdf` | Full EDA on the ML-ready dataset (clinical + MRI), with the dataset card attached |
-| `reports/model_card.md` | Model card: baselines, tuned baselines, and CNN prototypes |
-| `reports/experiment_plan.md` | Validation plan, tuning plan, compute and time estimates, goals |
-| `reports/governance_plan.md` | Monitoring metrics and thresholds, cards, documentation style |
+| `reports/model_card.md` | Model card covering baseline, tuned, and CNN prototypes |
+| `reports/experiment_plan.md` | Validation, tuning, compute, time estimates, and performance goals |
+| `reports/governance_plan.md` | Monitoring metrics, thresholds, cards, and documentation standards. |
 | `reports/cnn_results.csv`, `reports/tuning_results.csv` | Grouped-CV results of the CNNs and the Optuna-tuned baselines |
 | `reports/monitoring_report.json` | Data quality, feature drift, and CNN performance checks |
 
 Feature lists for each model are defined in `src/config.py`: `METADATA_FEATURES` (metadata-only model), `MRI_SCAN_FEATURES`, and `FEATURE_COLUMNS` (all inputs). `cdr_next` defines the target and must never be used as a feature.
 
-Raw MRI scans are **not** stored in this repository because of their size and the OASIS data use terms. Download `OAS2_RAW_PART1.tar.gz` and `OAS2_RAW_PART2.tar.gz` from OASIS and place them in `data/raw/` (no need to extract them; the script streams the archives).
+Raw MRI scans are **not** stored in the repository because of their size and the OASIS data-use requirements. Download `OAS2_RAW_PART1.tar.gz` and `OAS2_RAW_PART2.tar.gz` from OASIS and place them in `data/raw/` (no need to extract them; the script streams the archives).
 
 ### Reproduce the dataset and EDA report
 ```bash
@@ -133,4 +139,4 @@ Existing OASIS Kaggle notebooks are used only as technical references for prepro
 - [OASIS Alzheimer's Detection – Training](https://www.kaggle.com/code/metinusta/oasis-alzheimer-s-detection-training)
 - [Final DL Project – Alzheimer's Detection](https://www.kaggle.com/code/romyleferink/final-dl-project-alzheimer-s-detection)
 
-The longitudinal visit-pairing strategy, future-status prediction task, multimodal comparison, and patient-level evaluation are this project's own contributions.
+The longitudinal visit-pairing strategy, future-status prediction task, multimodal comparison, and patient-level evaluation are this project's primary contributions.
