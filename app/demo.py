@@ -392,7 +392,7 @@ bars = alt.Chart(comparison).mark_bar(clip=True).encode(
     y=alt.Y("label:N", sort="-x", title=None, axis=alt.Axis(labelLimit=320)),
     color=alt.Color("stage:N", title="Stage",
                     scale=alt.Scale(domain=["baseline", "tuned", "CNN"],
-                                    range=["#2a78d6", "#123c6e", "#eb6834"])),
+                                    range=["#9AA864", "#426345", "#A6DAEA"])),
     tooltip=["label", "roc_auc", "recall", "f1"],   # shown when you hover a bar
 )
 
