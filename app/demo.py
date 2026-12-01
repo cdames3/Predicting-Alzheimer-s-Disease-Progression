@@ -22,7 +22,7 @@ st.set_page_config(page_title="Cognitive Decline Risk Demo", layout="centered")
 st.markdown("""
 <style>
     .stApp {
-        background-color: #F4EFE6;
+        background-color: #F9F9F9;
     }
 
     .block-container {
