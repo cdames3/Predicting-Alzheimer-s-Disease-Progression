@@ -21,8 +21,28 @@ st.set_page_config(page_title="Cognitive Decline Risk Demo", layout="centered")
 ### Ray: added section below for UI's sake
 st.markdown("""
 <style>
-    .stApp {
-        background-color: #F9F9F9;
+    :root {
+        --app-teal: #183F42;
+        --app-blue: #9FD3E3;
+        --app-mint: #A9D2C7;
+        --app-green: #466B4F;
+        --app-cream: #F4EFE6;
+
+        --card-bg: #FAF9F6;
+        --card-text: #243033;
+        --muted-text: #53777A;
+        --card-border: #D8D3CA;
+        --model-bg: #DCECF3;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: #1C4144;
+            --card-text: #F4EFE6;
+            --muted-text: #A9D2C7;
+            --card-border: #53777A;
+            --model-bg: #214D50;
+        }
     }
 
     .block-container {
@@ -31,21 +51,18 @@ st.markdown("""
         padding-bottom: 3rem;
     }
 
-    h1, h2, h3 {
-        color: #183F42;
-    }
-
     .hero {
         padding: 1.5rem 1.7rem;
         border-radius: 18px;
-        background: #FAF9F6;
-        border: 1px solid #D8D3CA;
-        box-shadow: 0 8px 22px rgba(24, 63, 66, 0.08);
+        background: var(--card-bg);
+        color: var(--card-text);
+        border: 1px solid var(--card-border);
+        box-shadow: 0 8px 22px rgba(0,0,0,0.08);
         margin-bottom: 1.4rem;
     }
 
     .hero-tag {
-        color: #53777A;
+        color: var(--app-blue);
         font-weight: 700;
         font-size: 0.9rem;
         letter-spacing: 0.04em;
@@ -55,38 +72,39 @@ st.markdown("""
     .hero-title {
         font-size: 2.3rem;
         font-weight: 800;
-        color: #183F42;
+        color: var(--card-text);
         line-height: 1.1;
         margin-bottom: 0.75rem;
     }
 
     .hero-text {
         font-size: 1.05rem;
-        color: #445255;
+        color: var(--muted-text);
         line-height: 1.6;
     }
 
     .model-card {
         padding: 1rem 1.2rem;
         border-radius: 14px;
-        background: #DCECF3;
-        border-left: 5px solid #183F42;
-        color: #243033;
+        background: var(--model-bg);
+        color: var(--card-text);
+        border-left: 5px solid var(--app-blue);
         margin: 1rem 0 1.5rem 0;
     }
 
     .result-card {
         padding: 1.3rem;
         border-radius: 16px;
-        background: #FAF9F6;
-        border: 1px solid #D8D3CA;
-        box-shadow: 0 6px 18px rgba(24, 63, 66, 0.06);
+        background: var(--card-bg);
+        color: var(--card-text);
+        border: 1px solid var(--card-border);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.06);
         margin-bottom: 1rem;
     }
 
     .result-label {
         font-size: 0.9rem;
-        color: #53777A;
+        color: var(--muted-text);
         text-transform: uppercase;
         letter-spacing: 0.05em;
     }
@@ -94,24 +112,24 @@ st.markdown("""
     .result-value {
         font-size: 2rem;
         font-weight: 800;
-        color: #183F42;
+        color: var(--card-text);
     }
 
     .research-note {
         padding: 0.95rem 1.1rem;
         border-radius: 12px;
-        background: #DCECF3;
-        border-left: 4px solid #183F42;
-        color: #243033;
+        background: var(--model-bg);
+        color: var(--card-text);
+        border-left: 4px solid var(--app-blue);
         margin-top: 1rem;
     }
 
     .footer {
         margin-top: 3rem;
         padding-top: 1rem;
-        border-top: 1px solid #C8C3BA;
+        border-top: 1px solid var(--card-border);
         text-align: center;
-        color: #53777A;
+        color: var(--muted-text);
         font-size: 0.85rem;
     }
 </style>
