@@ -362,7 +362,7 @@ st.caption(
 )
 
 # ---------------------------------------------------------------- Model comparison
-st.header("Why this model?")
+###st.header("Why this model?")
 
 ###st.write(
     ###"We compared MRI-only, metadata-only, and multimodal models using patient-grouped "
