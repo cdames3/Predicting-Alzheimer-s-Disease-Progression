@@ -2,27 +2,27 @@
 base = "light"
 
 [theme.light]
-primaryColor = "#183F42"
-backgroundColor = "#F4EFE6"
-secondaryBackgroundColor = "#FAF9F6"
-textColor = "#243033"
-chartCategoricalColors = ["#183F42", "#9FD3E3", "#A9D2C7", "#466B4F", "#D8D8D8"]
+primaryColor = "#426345"
+backgroundColor = "#F7F8F4"
+secondaryBackgroundColor = "#EEF3F0"
+textColor = "#26312A"
+chartCategoricalColors = ["#426345", "#9AA864", "#A6DAEA", "#B0D5CD", "#799DA7"]
 
 [theme.dark]
-primaryColor = "#9FD3E3"
-backgroundColor = "#132F31"
-secondaryBackgroundColor = "#1C4144"
-textColor = "#F4EFE6"
-chartCategoricalColors = ["#9FD3E3", "#A9D2C7", "#F4EFE6", "#6E9975", "#8AAEB8"]
+primaryColor = "#A6DAEA"
+backgroundColor = "#DCDCDC"
+secondaryBackgroundColor = "#DCDCDC"
+textColor = "#F4F6F2"
+chartCategoricalColors = ["#A6DAEA", "#B0D5CD", "#9AA864", "#799DA7", "#426345"]
 
 [theme.light.sidebar]
-backgroundColor = "#183F42"
-secondaryBackgroundColor = "#214D50"
-textColor = "#F4EFE6"
-primaryColor = "#9FD3E3"
+backgroundColor = "#426345"
+secondaryBackgroundColor = "#55765A"
+textColor = "#F7F8F4"
+primaryColor = "#A6DAEA"
 
 [theme.dark.sidebar]
-backgroundColor = "#10292B"
-secondaryBackgroundColor = "#183F42"
-textColor = "#F4EFE6"
-primaryColor = "#9FD3E3"
+backgroundColor = "#18221D"
+secondaryBackgroundColor = "#2A3A32"
+textColor = "#F4F6F2"
+primaryColor = "#B0D5CD"
