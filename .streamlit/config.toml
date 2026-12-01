@@ -12,7 +12,7 @@ chartCategoricalColors = ["#426345", "#9AA864", "#A6DAEA", "#B0D5CD", "#799DA7"]
 primaryColor = "#A6DAEA"
 backgroundColor = "#DCDCDC"
 secondaryBackgroundColor = "#DCDCDC"
-textColor = "#F4F6F2"
+textColor = "#183C40"
 chartCategoricalColors = ["#A6DAEA", "#B0D5CD", "#9AA864", "#799DA7", "#426345"]
 
 [theme.light.sidebar]
