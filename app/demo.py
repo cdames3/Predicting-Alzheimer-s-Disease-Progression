@@ -5,31 +5,167 @@ import ast
 import sys
 from pathlib import Path
 
-# Let this file find our project code in src/ (one folder up from app/).
-# This must run before the `from src ...` imports below.
+# Let this file find our project code in src/ (one folder up from app/)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import altair as alt  # chart library that comes with Streamlit
-import numpy as np
-import pandas as pd
 import streamlit as st
+import pandas as pd
+import altair as alt  # chart library that comes with Streamlit
 from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.metrics import roc_curve
 from sklearn.model_selection import PredefinedSplit, cross_val_predict
 
 from src import config
 from src.visualization.model_comparison import load_results
 
 # Page title and short description
-st.set_page_config(page_title="Cognitive Decline Risk", layout="centered")
-st.title("Predicting Cognitive Decline")
+st.set_page_config(page_title="Cognitive Decline Risk Demo", layout="centered")
+### Ray: added section below for UI's sake
+st.markdown("""
+<style>
+    :root {
+        --app-teal: #183F42;
+        --app-blue: #9FD3E3;
+        --app-mint: #A9D2C7;
+        --app-green: #466B4F;
+        --app-cream: #F4EFE6;
+
+        --card-bg: #FAF9F6;
+        --card-text: #243033;
+        --muted-text: #53777A;
+        --card-border: #D8D3CA;
+        --model-bg: #DCECF3;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: #1C4144;
+            --card-text: #F4EFE6;
+            --muted-text: #A9D2C7;
+            --card-border: #53777A;
+            --model-bg: #214D50;
+        }
+    }
+
+    .block-container {
+        max-width: 1050px;
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+    }
+
+    .hero {
+        padding: 1.5rem 1.7rem;
+        border-radius: 18px;
+        background: var(--card-bg);
+        color: var(--card-text);
+        border: 1px solid var(--card-border);
+        box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+        margin-bottom: 1.4rem;
+    }
+
+    .hero-tag {
+        color: var(--app-blue);
+        font-weight: 700;
+        font-size: 0.9rem;
+        letter-spacing: 0.04em;
+        margin-bottom: 0.4rem;
+    }
+
+    .hero-title {
+        font-size: 2.3rem;
+        font-weight: 800;
+        color: var(--card-text);
+        line-height: 1.1;
+        margin-bottom: 0.75rem;
+    }
+
+    .hero-text {
+        font-size: 1.05rem;
+        color: var(--muted-text);
+        line-height: 1.6;
+    }
+
+    .model-card {
+        padding: 1rem 1.2rem;
+        border-radius: 14px;
+        background: var(--model-bg);
+        color: var(--card-text);
+        border-left: 5px solid var(--app-blue);
+        margin: 1rem 0 1.5rem 0;
+    }
+
+    .result-card {
+        padding: 1.3rem;
+        border-radius: 16px;
+        background: var(--card-bg);
+        color: var(--card-text);
+        border: 1px solid var(--card-border);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+        margin-bottom: 1rem;
+    }
+
+    .result-label {
+        font-size: 0.9rem;
+        color: var(--muted-text);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .result-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--card-text);
+    }
+
+    .research-note {
+        padding: 0.95rem 1.1rem;
+        border-radius: 12px;
+        background: var(--model-bg);
+        color: var(--card-text);
+        border-left: 4px solid var(--app-blue);
+        margin-top: 1rem;
+    }
+
+    .footer {
+        margin-top: 3rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--card-border);
+        text-align: center;
+        color: var(--muted-text);
+        font-size: 0.85rem;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+### st.title("Predicting Next-Visit Cognitive Decline")
+### Ray: added section below, replacing above title
+st.markdown("""
+<div class="hero">
+    <div class="hero-tag">DSCI 4350 · GROUP 5</div>
+    <div class="hero-title">Predicting Next-Visit Cognitive Decline</div>
+    <div class="hero-text">
+        Explore how information from an earlier visit is used to estimate whether a patient's
+        Clinical Dementia Rating (CDR) may increase by the next visit.
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="research-note">
+    <strong>Research demo only.</strong>
+    This project is not intended for diagnosis, treatment, screening, or clinical decision-making.
+</div>
+""", unsafe_allow_html=True)
+
 st.write(
-    "Enter information from a patient's visit to estimate the risk that their "
-    "Clinical Dementia Rating (CDR) increases by the next visit."
+    "This research demo uses information from an earlier visit to estimate the model's "
+    "predicted probability that a patient's Clinical Dementia Rating (CDR) will increase "
+    "by the next visit."
 )
 
 # Required disclaimer: this is a class research project, not a critical medical tool
-st.caption("Research demo for DSCI 4350 (Group 5). Not for clinical use.")
+st.caption("DSCI 4350 Group 5 research project. For demonstration purposes only; "
+          "not intended for diagnosis, treatment, screening, or clinical decision-making."
+)
 
 # Inputs the model uses: the 18 metadata features (asf dropped, it duplicates etiv)
 FEATURES = config.MODEL_METADATA_FEATURES
@@ -58,14 +194,26 @@ def train_model():
 model, train = train_model()
 
 # Small note so the user knows which model is running
-st.info(f"Model: tuned gradient boosting on metadata, trained on {len(train)} visit pairs "
-        f"from {train['subject_id'].nunique()} patients.")
+###st.info(f"Current Model: tuned metadata-only gradient boosting, trained on "
+        ###f"{len(train)} visit pairs from {train['subject_id'].nunique()} patients.")
+### Ray: replaced above with below for UI's sake
+st.markdown(
+    f"""
+    <div class="model-card">
+        <strong>Current model</strong><br>
+        Tuned metadata-only gradient boosting, trained on
+        <strong>{len(train)} visit pairs</strong> from
+        <strong>{train['subject_id'].nunique()} patients</strong>.
+    </div>
+    """,
+    unsafe_allow_html=True
+)
 
 
 # ---------------------------------------------------------------- Input form
 DAYS_PER_YEAR = 365.25
 
-st.header("Patient information")
+st.header("Visit Information")
 
 # Current visit, in two columns
 col1, col2 = st.columns(2)
@@ -87,7 +235,7 @@ days_to_next = st.slider("Days until the next visit (prediction horizon)",
                          min_value=180, max_value=1700, value=690, step=30)
 
 # Previous visit (optional): used for the change-since-last-visit features
-has_prev = st.checkbox("Patient has a previous visit")
+has_prev = st.checkbox("Previous visit information available")
 if has_prev:
     p1, p2 = st.columns(2)
     with p1:
@@ -134,7 +282,7 @@ with st.expander("See the model inputs"):
     st.dataframe(patient.T.rename(columns={0: "value"}))
 
 # ---------------------------------------------------------------- Prediction
-st.header("Prediction")
+st.header("Model Output")
 
 # Model's risk score for this patient (0 to 1)
 risk = model.predict_proba(patient)[0, 1]
@@ -175,35 +323,87 @@ def held_out_result() -> str:
 percentile = (reference_risks() < risk).mean() * 100
 threshold = screening_threshold()
 
-if risk >= threshold:
-    st.error("Flagged for closer follow-up: higher risk of CDR increasing by the next visit")
-else:
-    st.success("Not flagged: lower risk of CDR increasing by the next visit")
+# Same 0.5 cutoff used to compute recall and F1 in our evaluation
+###if risk >= 0.5:
+    ###st.error("Higher predicted probability of CDR increasing by the next visit")
+###else:
+    ###st.success("Lower predicted probability of CDR increasing by the next visit")
+### Ray: replaced above with below for UI's sake
+st.header("Model Output")
 
-c1, c2, c3 = st.columns(3)
-c1.metric("Risk score", f"{risk:.2f}")
-c2.metric("Screening cut-off", f"{threshold:.2f}")
-c3.metric("Higher than this % of training pairs", f"{percentile:.0f}%")
+status = (
+    "Higher predicted probability of next-visit CDR increase"
+    if risk >= 0.5
+    else "Lower predicted probability of next-visit CDR increase"
+)
+
+st.markdown(
+    f"""
+    <div class="result-card">
+        <div class="result-label">Current classification</div>
+        <div style="font-size:1.15rem; font-weight:700; margin-top:0.3rem;">
+            {status}
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
+###c1, c2 = st.columns(2)
+###c1.metric("Predicted probability", f"{risk:.2f}")
+###c2.metric("Higher than this % of training visit pairs", f"{percentile:.0f}%")
+### Ray: replaced above with below for UI's sake
+
+c1, c2 = st.columns(2)
+
+with c1:
+    st.markdown(
+        f"""
+        <div class="result-card">
+            <div class="result-label">Predicted probability</div>
+            <div class="result-value">{risk:.2f}</div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+with c2:
+    st.markdown(
+        f"""
+        <div class="result-card">
+            <div class="result-label">Percentile vs. training pairs</div>
+            <div class="result-value">{percentile:.0f}%</div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
 
 st.caption(
-    f"Risk score from 0 to 1. Pairs at or above the cut-off ({threshold:.2f}, chosen on the "
-    "training patients to balance sensitivity and specificity) are flagged; this catches most "
-    "declines but also flags many stable patients, so it is a screening aid, not a diagnosis. "
-    "About 14% of visit pairs in our data declined. Cross-validated ROC-AUC: 0.655."
-    + held_out_result()
-    + " Research demo only; not for clinical use."
+    "The output ranges from 0 to 1. A value of 0.5 or higher is flagged by the current "
+    "demo threshold. About 14% of visit pairs in the dataset declined. The model's "
+    "cross-validated ROC-AUC is 0.655, so this output should be interpreted only as a "
+    "demonstration of model behavior."
 )
 
 # ---------------------------------------------------------------- Model comparison
+###st.header("Why this model?")
+
+###st.write(
+    ###"We compared MRI-only, metadata-only, and multimodal models using patient-grouped "
+    ###"5-fold cross-validation. The tuned metadata-only gradient boosting model currently "
+    ###"performs best with a ROC-AUC of 0.655. The first CNN prototypes remain near chance, "
+    ###"which likely reflects the small number of decline cases available for training."
+###)
+### Ray: replaced above with below for UI's sake
+
 st.header("Why this model?")
 
-st.write(
-    "We compared MRI-only, metadata-only, and combined (multimodal) models using "
-    "patient-grouped 5-fold cross-validation. The tuned metadata-only gradient boosting "
-    "model scored highest (ROC-AUC 0.655). Adding MRI did not improve prediction with "
-    "only 25 decline cases in training, and the first CNNs were near chance "
-    "(ROC-AUC about 0.52)."
-)
+st.markdown("""
+- **Gradient boosting performed best** among the models we tested.
+- **MRI-only CNNs stayed near chance** at this sample size.
+- **Metadata carried most of the predictive signal**, especially cognitive scores and recent changes.
+""")
+
 
 # Same results our team's comparison figure uses (baseline, tuned, and CNN runs)
 # Loading in the image resulted in a blurry image; instead recreate it with the same data
@@ -216,7 +416,7 @@ bars = alt.Chart(comparison).mark_bar(clip=True).encode(
     y=alt.Y("label:N", sort="-x", title=None, axis=alt.Axis(labelLimit=320)),
     color=alt.Color("stage:N", title="Stage",
                     scale=alt.Scale(domain=["baseline", "tuned", "CNN"],
-                                    range=["#2a78d6", "#123c6e", "#eb6834"])),
+                                    range=["#9AA864", "#426345", "#A6DAEA"])),
     tooltip=["label", "roc_auc", "recall", "f1"],   # shown when you hover a bar
 )
 
@@ -226,3 +426,12 @@ chance = alt.Chart(pd.DataFrame({"x": [0.5]})).mark_rule(
 
 st.altair_chart(bars + chance)
 st.caption("Dashed line = chance (0.5). Hover over a bar to see recall and F1.")
+
+### Ray: added a footer's note as well
+st.markdown("""
+<div class="footer">
+    DSCI 4350 · Group 5 · Georgia State University<br>
+    Research prototype for academic demonstration only
+</div>
+""", unsafe_allow_html=True)
+

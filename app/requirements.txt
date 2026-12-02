@@ -1,9 +1,5 @@
-# Dependencies of the Streamlit demo only (Streamlit Community Cloud reads this
-# file because it sits next to app/demo.py). The full pipeline uses ../requirements.txt.
 streamlit>=1.40
 pandas>=2.2
-numpy>=2.0
 scikit-learn>=1.5
-altair>=4.2
 matplotlib>=3.9
 seaborn>=0.13
