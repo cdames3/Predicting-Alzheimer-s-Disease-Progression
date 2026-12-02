@@ -1,0 +1,5 @@
+feature_set,model,roc_auc,pr_auc,recall,precision,f1,accuracy,epochs,lr,batch_size,seconds,created_utc,sampler
+mri-volume (CNN),cnn_3d,0.52,0.166,0.6,0.149,0.238,0.461,10,0.001,8,203.5,2026-11-28T12:50:07+00:00,none
+mri-volume + metadata (CNN),cnn_3d,0.522,0.184,0.56,0.151,0.237,0.494,10,0.001,8,179.7,2026-11-28T12:53:15+00:00,none
+"mri-volume (CNN, balanced sampling)",cnn_3d,0.507,0.16,0.48,0.148,0.226,0.539,10,0.001,8,187.6,2026-11-28T12:56:27+00:00,balanced
+"mri-volume + metadata (CNN, balanced sampling)",cnn_3d,0.523,0.166,0.44,0.147,0.22,0.562,10,0.001,8,190.9,2026-11-28T12:59:42+00:00,balanced

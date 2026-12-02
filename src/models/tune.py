@@ -20,6 +20,12 @@ import argparse
 import time
 from datetime import datetime, timezone
 
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+import numpy as np
 import optuna
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
@@ -34,6 +40,7 @@ FEATURE_SETS = {
     "metadata-only": config.MODEL_METADATA_FEATURES,
     "combined": config.MODEL_METADATA_FEATURES + config.MRI_SCAN_FEATURES,
 }
+HISTORY_FIGURE = config.MODELING_FIGURES / "16b_tuning_history.png"
 
 
 def logistic_regression(trial: optuna.Trial):
@@ -87,6 +94,31 @@ def tune(model_name: str, features: list[str], n_trials: int) -> optuna.Study:
     return study
 
 
+def plot_history(studies: dict[tuple[str, str], optuna.Study]) -> None:
+    """Every trial's CV ROC-AUC and the running best, one panel per model."""
+    models = list(dict.fromkeys(m for _, m in studies))
+    fig, axes = plt.subplots(1, len(models), figsize=(4.7 * len(models), 3.8),
+                             sharey=True, squeeze=False)
+    colors = {"metadata-only": "tab:blue", "combined": "tab:green"}
+    for ax, model_name in zip(axes[0], models):
+        for (set_name, name), study in studies.items():
+            if name != model_name:
+                continue
+            values = [t.value for t in study.trials]
+            ax.scatter(range(len(values)), values, s=12, alpha=0.5, color=colors.get(set_name))
+            ax.plot(np.maximum.accumulate(values), color=colors.get(set_name), label=set_name)
+        ax.axhline(0.5, color="gray", linestyle="--", linewidth=1)
+        ax.set_title(model_name.replace("_", " "))
+        ax.set_xlabel("trial")
+    axes[0][0].set_ylabel("CV ROC-AUC")
+    axes[0][0].legend(loc="lower right")
+    fig.suptitle("Optuna TPE optimization history")
+    fig.tight_layout()
+    config.MODELING_FIGURES.mkdir(parents=True, exist_ok=True)
+    fig.savefig(HISTORY_FIGURE, dpi=150)
+    plt.close(fig)
+
+
 def main() -> None:
     """Tune every requested (model, feature set) pair and save the best trials."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -99,12 +131,13 @@ def main() -> None:
     args = parser.parse_args()
     optuna.logging.set_verbosity(optuna.logging.WARNING)
 
-    rows = []
+    rows, studies = [], {}
     for set_name in args.feature_sets:
         for model_name in args.models:
             start = time.perf_counter()
             study = tune(model_name, FEATURE_SETS[set_name], args.trials)
             seconds = time.perf_counter() - start
+            studies[(set_name, model_name)] = study
             best = study.best_trial
             rows.append({"feature_set": set_name, "model": model_name,
                          **{k: round(v, 3) for k, v in best.user_attrs.items()},
@@ -129,7 +162,8 @@ def main() -> None:
     results = pd.DataFrame(rows)
     results["created_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     results.to_csv(config.TUNING_RESULTS_CSV, index=False)
-    print(f"Saved {config.TUNING_RESULTS_CSV}")
+    plot_history(studies)
+    print(f"Saved {config.TUNING_RESULTS_CSV} and {HISTORY_FIGURE.name}")
 
 
 if __name__ == "__main__":

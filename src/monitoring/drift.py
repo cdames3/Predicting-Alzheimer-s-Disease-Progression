@@ -227,7 +227,7 @@ def main() -> None:
         "model_performance": {},
     }
     for model in ["mri", "multimodal"]:
-        path = config.REPORTS_DIR / config.CNN_OOF_TEMPLATE.format(model=model)
+        path = config.MODELING_DIR / config.CNN_OOF_TEMPLATE.format(model=model)
         if path.exists():
             preds = pd.read_csv(path)
             groups = pd.DataFrame({"sex": preds["sex_male"].map({1: "male", 0: "female"}),

@@ -7,7 +7,7 @@ The report follows the order a reader needs:
     4. MRI scans (inventory, examples, quality, relation to the target)
     5. Summary (key findings and implications for modeling)
 The dataset card is appended at the end. Every chart page is also exported to
-``reports/figures`` as ``<page>_<name>.png`` for the slides.
+``reports/02_data_preparation/figures`` as ``<page>_<name>.png`` for the slides.
 
 Feature-target association scores are computed on the training split only,
 so the test set is not used to guide feature or model choices.
@@ -212,7 +212,7 @@ def page_contents(sections: list, first_page: int, appendix_page: int) -> plt.Fi
         "Blue = stable (0), orange = declined (1) on every chart.",
         "Train AUC scores use training patients only; the test set stays unseen.",
         "Section 3 covers all model inputs; Section 4 covers the MRI scans.",
-        "Figures are saved as reports/figures/<page>_<name>.png.",
+        "Figures are saved as reports/02_data_preparation/figures/<page>_<name>.png.",
     ]
     yy = 0.785
     for line in guide:
@@ -697,11 +697,11 @@ def main() -> None:
     set_style()
 
     # Start from an empty figures folder so it only holds this version's figures.
-    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-    for old in config.FIGURES_DIR.glob("*.png"):
+    config.PREPARATION_FIGURES.mkdir(parents=True, exist_ok=True)
+    for old in config.PREPARATION_FIGURES.glob("*.png"):
         old.unlink()
 
-    report = Report(config.EDA_REPORT_PDF, config.FIGURES_DIR)
+    report = Report(config.EDA_REPORT_PDF, config.PREPARATION_FIGURES)
     first_page = 3  # after the cover and the contents
     n_pages = sum(len(pages) for _, pages in SECTIONS)
     report.add(page_cover(data))

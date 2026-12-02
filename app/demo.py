@@ -1,6 +1,7 @@
 # Streamlit demo: predict next-visit cognitive decline from one visit's information
 # Run from the repo folder with:  streamlit run app/demo.py
 
+import ast
 import sys
 from pathlib import Path
 
@@ -176,13 +177,13 @@ def train_model():
     df = pd.read_csv(config.ML_READY_CSV)
     train = df[df["split"] == "train"]  # training patients only; test set stays untouched
 
-    # Best settings found by Optuna (reports/tuning_results.csv, CV ROC-AUC 0.655)
+    # Exact best settings found by Optuna (reports/03_modeling/tuning_results.csv), so the app
+    # and the reports always use the same model
+    tuned = pd.read_csv(config.TUNING_RESULTS_CSV).query(
+        "feature_set == 'metadata-only' and model == 'gradient_boosting'")
+    params = ast.literal_eval(tuned["best_params"].iloc[0])
     model = HistGradientBoostingClassifier(
-        learning_rate=0.0111,
-        max_iter=250,
-        max_depth=4,
-        min_samples_leaf=5,
-        l2_regularization=0.0202,
+        **params,
         class_weight="balanced",          # same 6:1 weighting used in tuning
         random_state=config.RANDOM_STATE,
     )
@@ -296,8 +297,31 @@ def reference_risks():
                              cv=cv, method="predict_proba")[:, 1]
 
 
+@st.cache_resource  # computed once
+def screening_threshold():
+    """Cut-off chosen on the training out-of-fold risks with Youden's J (best
+    sensitivity + specificity), the same rule as src/models/final_evaluation.py."""
+    fpr, tpr, thresholds = roc_curve(train[config.TARGET_COLUMN], reference_risks())
+    finite = np.isfinite(thresholds)
+    return float(thresholds[finite][np.argmax((tpr - fpr)[finite])])
+
+
+def held_out_result() -> str:
+    """Test ROC-AUC of this model on the held-out patients, if the evaluation has run."""
+    path = config.TEST_RESULTS_CSV
+    if not path.exists():
+        return ""
+    row = pd.read_csv(path).query("selected == True")
+    if row.empty:
+        return ""
+    r = row.iloc[0]
+    return (f" On 31 held-out patients it reached ROC-AUC {r['test_roc_auc']:.2f} "
+            f"(95% CI {r['roc_auc_ci_low']:.2f} to {r['roc_auc_ci_high']:.2f}).")
+
+
 # Where this patient's score falls among the training pairs
 percentile = (reference_risks() < risk).mean() * 100
+threshold = screening_threshold()
 
 # Same 0.5 cutoff used to compute recall and F1 in our evaluation
 ###if risk >= 0.5:

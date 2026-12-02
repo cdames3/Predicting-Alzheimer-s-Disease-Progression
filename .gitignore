@@ -223,6 +223,7 @@ __marimo__/
 #(the small ML-ready tabular dataset in data/processed/ is versioned)
 data/*
 !data/processed/
+!data/external/
 *.nii
 *.nii.gz
 *.img

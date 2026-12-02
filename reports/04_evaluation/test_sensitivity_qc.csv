@@ -1,0 +1,10 @@
+model,all_pairs,without_qc_flagged,pairs_dropped
+dummy (always prior),0.5,0.5,4
+logistic_regression | metadata-only (tuned),0.7906,0.7905,4
+random_forest | metadata-only (tuned),0.7949,0.8333,4
+gradient_boosting | metadata-only (tuned),0.7692,0.8048,4
+logistic_regression | combined (tuned),0.8162,0.8238,4
+random_forest | combined (tuned),0.6667,0.7095,4
+gradient_boosting | combined (tuned),0.7265,0.7619,4
+3D CNN | MRI volume,0.4957,0.4571,4
+3D CNN + metadata | MRI volume + metadata,0.6923,0.6714,4

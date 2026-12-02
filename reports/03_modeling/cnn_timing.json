@@ -1,0 +1,38 @@
+{
+  "mri": {
+    "device": "cpu",
+    "epochs_per_fold": 10,
+    "folds": 5,
+    "train_pairs": 178,
+    "parameters": 73097,
+    "mean_epoch_seconds": 4.0408321042009625,
+    "total_cv_seconds": 203.53012608300196
+  },
+  "multimodal": {
+    "device": "cpu",
+    "epochs_per_fold": 10,
+    "folds": 5,
+    "train_pairs": 178,
+    "parameters": 73417,
+    "mean_epoch_seconds": 3.5728679558786096,
+    "total_cv_seconds": 179.65380420797737
+  },
+  "mri_balanced": {
+    "device": "cpu",
+    "epochs_per_fold": 10,
+    "folds": 5,
+    "train_pairs": 178,
+    "parameters": 73097,
+    "mean_epoch_seconds": 3.731968657520483,
+    "total_cv_seconds": 187.58936062600696
+  },
+  "multimodal_balanced": {
+    "device": "cpu",
+    "epochs_per_fold": 10,
+    "folds": 5,
+    "train_pairs": 178,
+    "parameters": 73417,
+    "mean_epoch_seconds": 3.7984836575196823,
+    "total_cv_seconds": 190.94879266698263
+  }
+}

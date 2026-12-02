@@ -4,17 +4,29 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-# Raw OASIS-2 longitudinal CSV (Kaggle-hosted copy, unmodified).
-RAW_CSV = PROJECT_ROOT / "oasis_longitudinal.csv"
+# Raw OASIS-2 longitudinal CSV (Kaggle-hosted copy, unmodified; committed).
+RAW_CSV = PROJECT_ROOT / "data" / "external" / "oasis_longitudinal.csv"
 
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 ML_READY_CSV = PROCESSED_DIR / "oasis2_visit_pairs.csv"
 ML_READY_METADATA = PROCESSED_DIR / "oasis2_visit_pairs_metadata.json"
 
+# Reports are organized by CRISP-DM stage; each stage keeps its figures in a
+# ``figures/`` subfolder. Every script writes through these paths.
 REPORTS_DIR = PROJECT_ROOT / "reports"
-FIGURES_DIR = REPORTS_DIR / "figures"
-DATASET_CARD = REPORTS_DIR / "dataset_card.md"
-EDA_REPORT_PDF = REPORTS_DIR / "eda_report.pdf"
+UNDERSTANDING_DIR = REPORTS_DIR / "01_business_data_understanding"
+PREPARATION_DIR = REPORTS_DIR / "02_data_preparation"
+MODELING_DIR = REPORTS_DIR / "03_modeling"
+EVALUATION_DIR = REPORTS_DIR / "04_evaluation"
+DEPLOYMENT_DIR = REPORTS_DIR / "05_deployment_monitoring"
+FINAL_DIR = REPORTS_DIR / "06_final"
+UNDERSTANDING_FIGURES = UNDERSTANDING_DIR / "figures"
+PREPARATION_FIGURES = PREPARATION_DIR / "figures"
+MODELING_FIGURES = MODELING_DIR / "figures"
+EVALUATION_FIGURES = EVALUATION_DIR / "figures"
+
+DATASET_CARD = PREPARATION_DIR / "dataset_card.md"
+EDA_REPORT_PDF = PREPARATION_DIR / "eda_report.pdf"
 
 # Raw OASIS-2 structural MRI archives from oasis-brains.org (kept compressed;
 # they are about 45 GB once extracted, so they are streamed instead).
@@ -83,9 +95,12 @@ WANDB_ENTITY = "ds-capstone-group-5"
 WANDB_PROJECT = "predicting-alzheimers-progression"
 
 MODELS_DIR = PROJECT_ROOT / "models"
-CNN_RESULTS_CSV = REPORTS_DIR / "cnn_results.csv"
-CNN_TIMING_JSON = REPORTS_DIR / "cnn_timing.json"
-# Out-of-fold predictions of each CNN model ("mri" or "multimodal").
+CNN_RESULTS_CSV = MODELING_DIR / "cnn_results.csv"
+CNN_TIMING_JSON = MODELING_DIR / "cnn_timing.json"
+# Out-of-fold predictions of each CNN run (in MODELING_DIR), e.g. "mri" or "mri_balanced".
 CNN_OOF_TEMPLATE = "cnn_oof_predictions_{model}.csv"
-TUNING_RESULTS_CSV = REPORTS_DIR / "tuning_results.csv"
-MONITORING_REPORT = REPORTS_DIR / "monitoring_report.json"
+BASELINE_RESULTS_CSV = MODELING_DIR / "baseline_results.csv"
+TUNING_RESULTS_CSV = MODELING_DIR / "tuning_results.csv"
+TEST_RESULTS_CSV = EVALUATION_DIR / "test_results.csv"
+MONITORING_REPORT = DEPLOYMENT_DIR / "monitoring_report.json"
+PIPELINE_LOG = FINAL_DIR / "pipeline_run.txt"

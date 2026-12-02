@@ -1,0 +1,5 @@
+model,roc_auc,roc_auc_ci_low,roc_auc_ci_high,roc_auc_fold_mean,roc_auc_fold_sd,pr_auc,pr_auc_ci_low,pr_auc_ci_high,brier,recall@youden,precision@youden,flagged_share@youden,recall@0.5,precision@0.5
+random_forest,0.6942,0.5804,0.7913,0.6974,0.0945,0.2978,0.1823,0.4859,0.1771,0.5806,0.2466,0.3274,0.5161,0.2581
+gradient_boosting,0.6721,0.5663,0.7702,0.7217,0.0538,0.2626,0.1625,0.4376,0.1525,0.7742,0.2243,0.4798,0.2258,0.2258
+protocol (best family per fold),0.6676,0.5591,0.7634,0.7242,0.0435,0.2708,0.1566,0.4464,0.1823,0.7097,0.2857,0.3453,0.4839,0.2308
+logistic_regression,0.6228,0.5096,0.7363,0.6547,0.1403,0.228,0.1397,0.3942,0.2232,0.6774,0.2165,0.435,0.6774,0.2039

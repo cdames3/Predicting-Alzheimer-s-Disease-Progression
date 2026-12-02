@@ -1,0 +1,1105 @@
+Pipeline run started 2026-11-28T07:43:34
+Steps: checkpoint1, mri-tables, dataset, eda, volumes, baselines, cnn-mri, cnn-multimodal, cnn-mri-os, cnn-multimodal-os, tuning, imbalance, comparison, monitoring, final-eval, nested-cv, oasis3-dataset, external-eval
+
+==============================================================================
+[checkpoint1] python -m src.visualization.checkpoint1_eda 
+==============================================================================
+=== Shape ===
+(373, 15)
+
+=== Patients and visits ===
+Patients: 150
+Visits: 373
+Patients by number of visits:
+count
+2    94
+3    43
+4     9
+5     4
+
+=== Missing values ===
+            missing  percent
+Subject ID        0      0.0
+MRI ID            0      0.0
+Group             0      0.0
+Visit             0      0.0
+MR Delay          0      0.0
+M/F               0      0.0
+Hand              0      0.0
+Age               0      0.0
+EDUC              0      0.0
+SES              19      5.1
+MMSE              2      0.5
+CDR               0      0.0
+eTIV              0      0.0
+nWBV              0      0.0
+ASF               0      0.0
+
+=== Summary statistics ===
+        Visit  MR Delay     Age    EDUC     SES    MMSE     CDR     eTIV    nWBV     ASF
+count  373.00    373.00  373.00  373.00  354.00  371.00  373.00   373.00  373.00  373.00
+mean     1.88    595.10   77.01   14.60    2.46   27.34    0.29  1488.13    0.73    1.20
+std      0.92    635.49    7.64    2.88    1.13    3.68    0.37   176.14    0.04    0.14
+min      1.00      0.00   60.00    6.00    1.00    4.00    0.00  1106.00    0.64    0.88
+25%      1.00      0.00   71.00   12.00    2.00   27.00    0.00  1357.00    0.70    1.10
+50%      2.00    552.00   77.00   15.00    2.00   29.00    0.00  1470.00    0.73    1.19
+75%      2.00    873.00   82.00   16.00    3.00   30.00    0.50  1597.00    0.76    1.29
+max      5.00   2639.00   98.00   23.00    5.00   30.00    2.00  2004.00    0.84    1.59
+
+=== Group ===
+Group
+Converted       37
+Demented       146
+Nondemented    190
+
+=== Hand ===
+Hand
+R    373
+
+=== CDR ===
+CDR
+0.0    206
+0.5    123
+1.0     41
+2.0      3
+
+=== Target: stable (0) vs. declined (1) at the next visit ===
+Visit pairs: 223
+declined
+0    192
+1     31
+Decline rate: 13.9%
+
+=== Earlier-visit nWBV median by outcome ===
+declined
+0    0.736
+1    0.727
+
+=== Feature means by outcome ===
+            Age   EDUC   SES   MMSE   CDR  nWBV  days_to_next
+declined                                                     
+0         75.99  14.63  2.47  27.86  0.24  0.74        708.79
+1         76.65  14.71  2.22  26.90  0.31  0.73        780.45
+
+=== Decline rate by CDR at the earlier visit ===
+declined    0   1  decline_rate_%
+CDR                              
+0.0       118  15            11.3
+0.5        57  13            18.6
+1.0        17   3            15.0
+
+=== Days to the next visit by outcome ===
+           mean  median    min
+declined                      
+0         709.0   674.0  182.0
+1         780.0   610.0  465.0
+
+Saved the tables and 5 figures to reports/01_business_data_understanding
+
+==============================================================================
+[mri-tables] python -m src.data.make_mri_dataset 
+==============================================================================
+Wrote 1367 scans / 373 sessions to data/processed
+{
+  "clinical_visits": 373,
+  "mri_sessions": 373,
+  "visits_with_scan": 373,
+  "visit_pairs": 223,
+  "pairs_with_scan_at_t": 223,
+  "pairs_with_scans_at_both_visits": 223
+}
+
+==============================================================================
+[dataset] python -m src.data.make_dataset 
+==============================================================================
+Wrote 223 visit pairs to data/processed/oasis2_visit_pairs.csv
+{
+  "test": {
+    "patients": 31,
+    "visit_pairs": 45,
+    "declined": 6,
+    "decline_rate": 0.1333
+  },
+  "train": {
+    "patients": 119,
+    "visit_pairs": 178,
+    "declined": 25,
+    "decline_rate": 0.1404
+  }
+}
+
+==============================================================================
+[eda] python -m src.visualization.eda_report 
+==============================================================================
+Wrote reports/02_data_preparation/eda_report.pdf (21 pages)
+            feature   auc  strength         direction
+               mmse 0.389     0.611  lower -> decline
+days_since_baseline 0.390     0.610  lower -> decline
+    days_since_prev 0.395     0.605  lower -> decline
+     has_prev_visit 0.400     0.600  lower -> decline
+     nwbv_rate_prev 0.596     0.596 higher -> decline
+   nwbv_change_prev 0.595     0.595 higher -> decline
+                cdr 0.560     0.560 higher -> decline
+                ses 0.451     0.549  lower -> decline
+               nwbv 0.463     0.537  lower -> decline
+            mri_snr 0.464     0.536  lower -> decline
+        ses_imputed 0.533     0.533 higher -> decline
+           sex_male 0.521     0.521 higher -> decline
+      mri_csf_proxy 0.480     0.520  lower -> decline
+                age 0.518     0.518 higher -> decline
+                asf 0.487     0.513  lower -> decline
+       days_to_next 0.513     0.513 higher -> decline
+    cdr_change_prev 0.487     0.513  lower -> decline
+               etiv 0.513     0.513 higher -> decline
+     mmse_rate_prev 0.489     0.511  lower -> decline
+   mmse_change_prev 0.490     0.510  lower -> decline
+               educ 0.501     0.501 higher -> decline
+
+==============================================================================
+[volumes] python -m src.data.make_mri_volumes 
+==============================================================================
+Wrote 373 volumes of shape (64, 64, 64) to data/interim/oasis2_mri_volumes.npz
+
+==============================================================================
+[baselines] python -m src.models.baselines --wandb offline
+==============================================================================
+Training pairs: 178 from 119 patients; declined: 25 (14.0%)
+wandb: WARNING Using a boolean value for 'reinit' is deprecated. Use 'return_previous' or 'finish_previous' instead.
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_074632-k1h7cdwx
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:  accuracy ▁
+wandb:        f1 ▁
+wandb:    pr_auc ▁
+wandb: precision ▁
+wandb:    recall ▁
+wandb:   roc_auc ▁
+wandb: 
+wandb: Run summary:
+wandb:  accuracy 0.85955
+wandb:        f1 0
+wandb:    pr_auc 0.13951
+wandb: precision 0
+wandb:    recall 0
+wandb:   roc_auc 0.49608
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_074632-k1h7cdwx
+wandb: Find logs at: ./wandb/offline-run-20261128_074632-k1h7cdwx/logs
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_074633-hc9iyddi
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:  accuracy ▁
+wandb:        f1 ▁
+wandb:    pr_auc ▁
+wandb: precision ▁
+wandb:    recall ▁
+wandb:   roc_auc ▁
+wandb: 
+wandb: Run summary:
+wandb:  accuracy 0.60112
+wandb:        f1 0.21978
+wandb:    pr_auc 0.18016
+wandb: precision 0.15152
+wandb:    recall 0.4
+wandb:   roc_auc 0.5783
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_074633-hc9iyddi
+wandb: Find logs at: ./wandb/offline-run-20261128_074633-hc9iyddi/logs
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_074634-vu3qncix
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:  accuracy ▁
+wandb:        f1 ▁
+wandb:    pr_auc ▁
+wandb: precision ▁
+wandb:    recall ▁
+wandb:   roc_auc ▁
+wandb: 
+wandb: Run summary:
+wandb:  accuracy 0.67416
+wandb:        f1 0.19444
+wandb:    pr_auc 0.22493
+wandb: precision 0.14894
+wandb:    recall 0.28
+wandb:   roc_auc 0.55895
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_074634-vu3qncix
+wandb: Find logs at: ./wandb/offline-run-20261128_074634-vu3qncix/logs
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_074634-10deql8d
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:  accuracy ▁
+wandb:        f1 ▁
+wandb:    pr_auc ▁
+wandb: precision ▁
+wandb:    recall ▁
+wandb:   roc_auc ▁
+wandb: 
+wandb: Run summary:
+wandb:  accuracy 0.74157
+wandb:        f1 0.17857
+wandb:    pr_auc 0.19882
+wandb: precision 0.16129
+wandb:    recall 0.2
+wandb:   roc_auc 0.52523
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_074634-10deql8d
+wandb: Find logs at: ./wandb/offline-run-20261128_074634-10deql8d/logs
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_074634-ujaqijij
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:  accuracy ▁
+wandb:        f1 ▁
+wandb:    pr_auc ▁
+wandb: precision ▁
+wandb:    recall ▁
+wandb:   roc_auc ▁
+wandb: 
+wandb: Run summary:
+wandb:  accuracy 0.85955
+wandb:        f1 0
+wandb:    pr_auc 0.13951
+wandb: precision 0
+wandb:    recall 0
+wandb:   roc_auc 0.49608
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_074634-ujaqijij
+wandb: Find logs at: ./wandb/offline-run-20261128_074634-ujaqijij/logs
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_074635-s2w7emku
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:  accuracy ▁
+wandb:        f1 ▁
+wandb:    pr_auc ▁
+wandb: precision ▁
+wandb:    recall ▁
+wandb:   roc_auc ▁
+wandb: 
+wandb: Run summary:
+wandb:  accuracy 0.54494
+wandb:        f1 0.28319
+wandb:    pr_auc 0.17638
+wandb: precision 0.18182
+wandb:    recall 0.64
+wandb:   roc_auc 0.60314
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_074635-s2w7emku
+wandb: Find logs at: ./wandb/offline-run-20261128_074635-s2w7emku/logs
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_074635-27c47xss
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:  accuracy ▁
+wandb:        f1 ▁
+wandb:    pr_auc ▁
+wandb: precision ▁
+wandb:    recall ▁
+wandb:   roc_auc ▁
+wandb: 
+wandb: Run summary:
+wandb:  accuracy 0.70225
+wandb:        f1 0.34568
+wandb:    pr_auc 0.22808
+wandb: precision 0.25
+wandb:    recall 0.56
+wandb:   roc_auc 0.61961
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_074635-27c47xss
+wandb: Find logs at: ./wandb/offline-run-20261128_074635-27c47xss/logs
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_074636-a03g4fzo
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:  accuracy ▁
+wandb:        f1 ▁
+wandb:    pr_auc ▁
+wandb: precision ▁
+wandb:    recall ▁
+wandb:   roc_auc ▁
+wandb: 
+wandb: Run summary:
+wandb:  accuracy 0.70225
+wandb:        f1 0.20896
+wandb:    pr_auc 0.17969
+wandb: precision 0.16667
+wandb:    recall 0.28
+wandb:   roc_auc 0.56379
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_074636-a03g4fzo
+wandb: Find logs at: ./wandb/offline-run-20261128_074636-a03g4fzo/logs
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_074636-7bnqjmdl
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:  accuracy ▁
+wandb:        f1 ▁
+wandb:    pr_auc ▁
+wandb: precision ▁
+wandb:    recall ▁
+wandb:   roc_auc ▁
+wandb: 
+wandb: Run summary:
+wandb:  accuracy 0.85955
+wandb:        f1 0
+wandb:    pr_auc 0.13951
+wandb: precision 0
+wandb:    recall 0
+wandb:   roc_auc 0.49608
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_074636-7bnqjmdl
+wandb: Find logs at: ./wandb/offline-run-20261128_074636-7bnqjmdl/logs
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_074636-s0ooofgw
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:  accuracy ▁
+wandb:        f1 ▁
+wandb:    pr_auc ▁
+wandb: precision ▁
+wandb:    recall ▁
+wandb:   roc_auc ▁
+wandb: 
+wandb: Run summary:
+wandb:  accuracy 0.57303
+wandb:        f1 0.17391
+wandb:    pr_auc 0.18121
+wandb: precision 0.1194
+wandb:    recall 0.32
+wandb:   roc_auc 0.56235
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_074636-s0ooofgw
+wandb: Find logs at: ./wandb/offline-run-20261128_074636-s0ooofgw/logs
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_074637-d3fip6ey
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:  accuracy ▁
+wandb:        f1 ▁
+wandb:    pr_auc ▁
+wandb: precision ▁
+wandb:    recall ▁
+wandb:   roc_auc ▁
+wandb: 
+wandb: Run summary:
+wandb:  accuracy 0.70225
+wandb:        f1 0.23188
+wandb:    pr_auc 0.25293
+wandb: precision 0.18182
+wandb:    recall 0.32
+wandb:   roc_auc 0.57725
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_074637-d3fip6ey
+wandb: Find logs at: ./wandb/offline-run-20261128_074637-d3fip6ey/logs
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_074638-3lktkqcx
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:  accuracy ▁
+wandb:        f1 ▁
+wandb:    pr_auc ▁
+wandb: precision ▁
+wandb:    recall ▁
+wandb:   roc_auc ▁
+wandb: 
+wandb: Run summary:
+wandb:  accuracy 0.74157
+wandb:        f1 0.2069
+wandb:    pr_auc 0.19118
+wandb: precision 0.18182
+wandb:    recall 0.24
+wandb:   roc_auc 0.56549
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_074638-3lktkqcx
+wandb: Find logs at: ./wandb/offline-run-20261128_074638-3lktkqcx/logs
+           feature_set               model  roc_auc  pr_auc  recall  precision    f1  accuracy
+         metadata-only               dummy    0.496   0.140    0.00      0.000 0.000     0.860
+         metadata-only logistic_regression    0.578   0.180    0.40      0.152 0.220     0.601
+         metadata-only       random_forest    0.559   0.225    0.28      0.149 0.194     0.674
+         metadata-only   gradient_boosting    0.525   0.199    0.20      0.161 0.179     0.742
+mri-measures (tabular)               dummy    0.496   0.140    0.00      0.000 0.000     0.860
+mri-measures (tabular) logistic_regression    0.603   0.176    0.64      0.182 0.283     0.545
+mri-measures (tabular)       random_forest    0.620   0.228    0.56      0.250 0.346     0.702
+mri-measures (tabular)   gradient_boosting    0.564   0.180    0.28      0.167 0.209     0.702
+              combined               dummy    0.496   0.140    0.00      0.000 0.000     0.860
+              combined logistic_regression    0.562   0.181    0.32      0.119 0.174     0.573
+              combined       random_forest    0.577   0.253    0.32      0.182 0.232     0.702
+              combined   gradient_boosting    0.565   0.191    0.24      0.182 0.207     0.742
+
+Declined patients with the lowest predicted risk (missed cases):
+Best baseline: random_forest on mri-measures (tabular) (ROC-AUC 0.62)
+subject_id  cdr  mmse  age  predicted_risk
+ OAS2_0176  0.0  30.0   87            0.03
+ OAS2_0018  0.0  29.0   88            0.09
+ OAS2_0041  0.0  28.0   73            0.12
+ OAS2_0145  0.0  30.0   68            0.13
+ OAS2_0046  0.5  20.0   83            0.17
+ OAS2_0118  0.0  30.0   67            0.35
+ OAS2_0031  0.0  30.0   88            0.35
+ OAS2_0092  0.0  28.0   83            0.36
+ OAS2_0114  0.5  27.0   76            0.40
+ OAS2_0020  0.0  29.0   80            0.41
+
+Saved reports/03_modeling/baseline_results.csv, 15_baseline_comparison.png, 15b_baseline_confusion_matrix.png
+shutdown can only be called once
+
+==============================================================================
+[cnn-mri] python -m src.models.train_cnn --model mri --wandb offline
+==============================================================================
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_074642-yv0v3nne
+wandb: View this run in the terminal with `wandb leet`
+fold 0: val ROC-AUC 0.626 (44 s)
+fold 1: val ROC-AUC 0.523 (39 s)
+fold 2: val ROC-AUC 0.247 (38 s)
+fold 3: val ROC-AUC 0.660 (41 s)
+fold 4: val ROC-AUC 0.477 (42 s)
+wandb: 
+wandb: Run history:
+wandb:         fold0/epoch ▁▂▃▃▄▅▆▆▇█
+wandb: fold0/epoch_seconds ▃▁▁▆▂▁▁█▂▂
+wandb:    fold0/train_loss █▅▅▅▅▆▂▁▂▁
+wandb:      fold0/val_loss ▃▅▄█▃▂▃▁▁▃
+wandb:   fold0/val_roc_auc █▃▁▁▂▄▃▅▅▃
+wandb:         fold1/epoch ▁▂▃▃▄▅▆▆▇█
+wandb: fold1/epoch_seconds ▃█▅▃▄▃▂▂▂▁
+wandb:    fold1/train_loss ▅█▃▇▄▅▁▄▆▂
+wandb:      fold1/val_loss ▁▂▃▄▁▄█▆▄▃
+wandb:   fold1/val_roc_auc █▃▂▆▅▃▂▁▃▃
+wandb:                 +15 ...
+wandb: 
+wandb: Run summary:
+wandb:            accuracy 0.46067
+wandb:              device cpu
+wandb:     epochs_per_fold 10
+wandb:                  f1 0.2381
+wandb:         fold0/epoch 10
+wandb: fold0/epoch_seconds 4.14388
+wandb:    fold0/train_loss 1.10527
+wandb:      fold0/val_loss 1.15843
+wandb:   fold0/val_roc_auc 0.62581
+wandb:         fold1/epoch 10
+wandb:                 +28 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_074642-yv0v3nne
+wandb: Find logs at: ./wandb/offline-run-20261128_074642-yv0v3nne/logs
+{
+  "roc_auc": 0.52,
+  "pr_auc": 0.166,
+  "recall": 0.6,
+  "precision": 0.149,
+  "f1": 0.238,
+  "accuracy": 0.461
+}
+{
+  "device": "cpu",
+  "epochs_per_fold": 10,
+  "folds": 5,
+  "train_pairs": 178,
+  "parameters": 73097,
+  "mean_epoch_seconds": 4.0408321042009625,
+  "total_cv_seconds": 203.53012608300196
+}
+shutdown can only be called once
+
+==============================================================================
+[cnn-multimodal] python -m src.models.train_cnn --model multimodal --wandb offline
+==============================================================================
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_075014-8mxgrp9g
+wandb: View this run in the terminal with `wandb leet`
+fold 0: val ROC-AUC 0.606 (37 s)
+fold 1: val ROC-AUC 0.626 (36 s)
+fold 2: val ROC-AUC 0.227 (36 s)
+fold 3: val ROC-AUC 0.747 (36 s)
+fold 4: val ROC-AUC 0.465 (36 s)
+wandb: 
+wandb: Run history:
+wandb:         fold0/epoch ▁▂▃▃▄▅▆▆▇█
+wandb: fold0/epoch_seconds █▃▃▁▁▁▁▁▂▃
+wandb:    fold0/train_loss ██▇▄▆▄▃▂▁▄
+wandb:      fold0/val_loss ▆█▄▃▆▂▁▁▅▅
+wandb:   fold0/val_roc_auc ▁▄▇▇▆▇▇▇█▆
+wandb:         fold1/epoch ▁▂▃▃▄▅▆▆▇█
+wandb: fold1/epoch_seconds ▃▁▅▂▁▁▃▃▁█
+wandb:    fold1/train_loss █▆▅▅▄▃▃▄▃▁
+wandb:      fold1/val_loss ▄▂▃█▃▄▅▇▆▁
+wandb:   fold1/val_roc_auc ▅▇▄██▂▁▁▆▆
+wandb:                 +15 ...
+wandb: 
+wandb: Run summary:
+wandb:            accuracy 0.49438
+wandb:              device cpu
+wandb:     epochs_per_fold 10
+wandb:                  f1 0.23729
+wandb:         fold0/epoch 10
+wandb: fold0/epoch_seconds 3.60587
+wandb:    fold0/train_loss 1.1295
+wandb:      fold0/val_loss 1.17328
+wandb:   fold0/val_roc_auc 0.60645
+wandb:         fold1/epoch 10
+wandb:                 +28 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_075014-8mxgrp9g
+wandb: Find logs at: ./wandb/offline-run-20261128_075014-8mxgrp9g/logs
+{
+  "roc_auc": 0.522,
+  "pr_auc": 0.184,
+  "recall": 0.56,
+  "precision": 0.151,
+  "f1": 0.237,
+  "accuracy": 0.494
+}
+{
+  "device": "cpu",
+  "epochs_per_fold": 10,
+  "folds": 5,
+  "train_pairs": 178,
+  "parameters": 73417,
+  "mean_epoch_seconds": 3.5728679558786096,
+  "total_cv_seconds": 179.65380420797737
+}
+shutdown can only be called once
+
+==============================================================================
+[cnn-mri-os] python -m src.models.train_cnn --model mri --sampler balanced --wandb offline
+==============================================================================
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_075318-yvpczgp2
+wandb: View this run in the terminal with `wandb leet`
+fold 0: val ROC-AUC 0.684 (37 s)
+fold 1: val ROC-AUC 0.581 (39 s)
+fold 2: val ROC-AUC 0.260 (37 s)
+fold 3: val ROC-AUC 0.587 (37 s)
+fold 4: val ROC-AUC 0.523 (37 s)
+wandb: 
+wandb: Run history:
+wandb:         fold0/epoch ▁▂▃▃▄▅▆▆▇█
+wandb: fold0/epoch_seconds █▅▁▂▁▁▃▁▃▃
+wandb:    fold0/train_loss ▆█▄▄▂▂▄▅▁▃
+wandb:      fold0/val_loss ▂▅▃▁▃▃▁█▂▂
+wandb:   fold0/val_roc_auc ▁▅▇▆██▄▅▇█
+wandb:         fold1/epoch ▁▂▃▃▄▅▆▆▇█
+wandb: fold1/epoch_seconds ▁▇█▅▅▄▃▂▁▂
+wandb:    fold1/train_loss ▄█▇▃▃▄▁▃▃▅
+wandb:      fold1/val_loss ▃▂█▃▂▁▂█▁▁
+wandb:   fold1/val_roc_auc ▅▄▅▇▄▅▁▆█▂
+wandb:                 +15 ...
+wandb: 
+wandb: Run summary:
+wandb:            accuracy 0.53933
+wandb:              device cpu
+wandb:     epochs_per_fold 10
+wandb:                  f1 0.22642
+wandb:         fold0/epoch 10
+wandb: fold0/epoch_seconds 3.59785
+wandb:    fold0/train_loss 0.66013
+wandb:      fold0/val_loss 0.62498
+wandb:   fold0/val_roc_auc 0.68387
+wandb:         fold1/epoch 10
+wandb:                 +28 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_075318-yvpczgp2
+wandb: Find logs at: ./wandb/offline-run-20261128_075318-yvpczgp2/logs
+{
+  "roc_auc": 0.507,
+  "pr_auc": 0.16,
+  "recall": 0.48,
+  "precision": 0.148,
+  "f1": 0.226,
+  "accuracy": 0.539
+}
+{
+  "device": "cpu",
+  "epochs_per_fold": 10,
+  "folds": 5,
+  "train_pairs": 178,
+  "parameters": 73097,
+  "mean_epoch_seconds": 3.731968657520483,
+  "total_cv_seconds": 187.58936062600696
+}
+shutdown can only be called once
+
+==============================================================================
+[cnn-multimodal-os] python -m src.models.train_cnn --model multimodal --sampler balanced --wandb offline
+==============================================================================
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_075630-usyd2sce
+wandb: View this run in the terminal with `wandb leet`
+fold 0: val ROC-AUC 0.671 (38 s)
+fold 1: val ROC-AUC 0.684 (37 s)
+fold 2: val ROC-AUC 0.240 (37 s)
+fold 3: val ROC-AUC 0.687 (38 s)
+fold 4: val ROC-AUC 0.400 (41 s)
+wandb: 
+wandb: Run history:
+wandb:         fold0/epoch ▁▂▃▃▄▅▆▆▇█
+wandb: fold0/epoch_seconds █▅▄▁▃▃▂▃▃▂
+wandb:    fold0/train_loss ██▆▆▄▅▄▆▄▁
+wandb:      fold0/val_loss ▃█▄▁▄▅▁▆▃▂
+wandb:   fold0/val_roc_auc ▁▄▆████▇▇█
+wandb:         fold1/epoch ▁▂▃▃▄▅▆▆▇█
+wandb: fold1/epoch_seconds ▃▂▃▄█▆▃▁▅▁
+wandb:    fold1/train_loss ██▅▅▅▃▁▄▂▁
+wandb:      fold1/val_loss ▃▃▃▁▆▃▁█▁▂
+wandb:   fold1/val_roc_auc ▃▃▅▃▆▅▁▆█▆
+wandb:                 +15 ...
+wandb: 
+wandb: Run summary:
+wandb:            accuracy 0.5618
+wandb:              device cpu
+wandb:     epochs_per_fold 10
+wandb:                  f1 0.22
+wandb:         fold0/epoch 10
+wandb: fold0/epoch_seconds 3.62667
+wandb:    fold0/train_loss 0.5918
+wandb:      fold0/val_loss 0.5056
+wandb:   fold0/val_roc_auc 0.67097
+wandb:         fold1/epoch 10
+wandb:                 +28 ...
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_075630-usyd2sce
+wandb: Find logs at: ./wandb/offline-run-20261128_075630-usyd2sce/logs
+{
+  "roc_auc": 0.523,
+  "pr_auc": 0.166,
+  "recall": 0.44,
+  "precision": 0.147,
+  "f1": 0.22,
+  "accuracy": 0.562
+}
+{
+  "device": "cpu",
+  "epochs_per_fold": 10,
+  "folds": 5,
+  "train_pairs": 178,
+  "parameters": 73417,
+  "mean_epoch_seconds": 3.7984836575196823,
+  "total_cv_seconds": 190.94879266698263
+}
+shutdown can only be called once
+
+==============================================================================
+[tuning] python -m src.models.tune --trials 30 --wandb offline
+==============================================================================
+ metadata-only | logistic_regression  ROC-AUC 0.578 (2 s, 30 trials)
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_075948-3jaxwi6r
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:         trial ▁▁▁▂▂▂▂▃▃▃▃▄▄▄▄▅▅▅▅▆▆▆▆▇▇▇▇███
+wandb: trial_roc_auc █▁█▇▁▇▆▇▆▆██████▇▂█▇▇███▇████▇
+wandb: 
+wandb: Run summary:
+wandb:      accuracy 0.60112
+wandb:            f1 0.21978
+wandb:        pr_auc 0.18003
+wandb:     precision 0.15152
+wandb:        recall 0.4
+wandb:       roc_auc 0.57804
+wandb:         trial 29
+wandb: trial_roc_auc 0.56993
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_075948-3jaxwi6r
+wandb: Find logs at: ./wandb/offline-run-20261128_075948-3jaxwi6r/logs
+ metadata-only | random_forest        ROC-AUC 0.616 (26 s, 30 trials)
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_080014-9qg7yfsn
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:         trial ▁▁▁▂▂▂▂▃▃▃▃▄▄▄▄▅▅▅▅▆▆▆▆▇▇▇▇███
+wandb: trial_roc_auc ▁▇▇▅▂▄▆▃▁▂▇███▂▅█▇▄▂█▇▆▆▇▇██▃▇
+wandb: 
+wandb: Run summary:
+wandb:      accuracy 0.7191
+wandb:            f1 0.28571
+wandb:        pr_auc 0.27835
+wandb:     precision 0.22222
+wandb:        recall 0.4
+wandb:       roc_auc 0.61569
+wandb:         trial 29
+wandb: trial_roc_auc 0.60444
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_080014-9qg7yfsn
+wandb: Find logs at: ./wandb/offline-run-20261128_080014-9qg7yfsn/logs
+ metadata-only | gradient_boosting    ROC-AUC 0.655 (27 s, 30 trials)
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_080041-mhdkbddf
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:         trial ▁▁▁▂▂▂▂▃▃▃▃▄▄▄▄▅▅▅▅▆▆▆▆▇▇▇▇███
+wandb: trial_roc_auc ▂▂▄▃▄▂▁▁▃▃▆▄▇▅▆▆▅▆▆▆▄█▇██▇▆▆▄█
+wandb: 
+wandb: Run summary:
+wandb:      accuracy 0.7191
+wandb:            f1 0.28571
+wandb:        pr_auc 0.28631
+wandb:     precision 0.22222
+wandb:        recall 0.4
+wandb:       roc_auc 0.65464
+wandb:         trial 29
+wandb: trial_roc_auc 0.64915
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_080041-mhdkbddf
+wandb: Find logs at: ./wandb/offline-run-20261128_080041-mhdkbddf/logs
+      combined | logistic_regression  ROC-AUC 0.568 (1 s, 30 trials)
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_080043-qrdlhtjv
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:         trial ▁▁▁▂▂▂▂▃▃▃▃▄▄▄▄▅▅▅▅▆▆▆▆▇▇▇▇███
+wandb: trial_roc_auc █▅██▄█▆██▇█████▁████▇███▄█████
+wandb: 
+wandb: Run summary:
+wandb:      accuracy 0.57303
+wandb:            f1 0.17391
+wandb:        pr_auc 0.204
+wandb:     precision 0.1194
+wandb:        recall 0.32
+wandb:       roc_auc 0.5681
+wandb:         trial 29
+wandb: trial_roc_auc 0.56078
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_080043-qrdlhtjv
+wandb: Find logs at: ./wandb/offline-run-20261128_080043-qrdlhtjv/logs
+      combined | random_forest        ROC-AUC 0.643 (42 s, 30 trials)
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_080124-84plil5v
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:         trial ▁▁▁▂▂▂▂▃▃▃▃▄▄▄▄▅▅▅▅▆▆▆▆▇▇▇▇███
+wandb: trial_roc_auc ▁▆▇▅▂▄▆▂▁▁▆▇▇█▇█▅▆█▂▃█▇██▃▅▃█▆
+wandb: 
+wandb: Run summary:
+wandb:      accuracy 0.77528
+wandb:            f1 0.25926
+wandb:        pr_auc 0.28785
+wandb:     precision 0.24138
+wandb:        recall 0.28
+wandb:       roc_auc 0.6434
+wandb:         trial 29
+wandb: trial_roc_auc 0.60078
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_080124-84plil5v
+wandb: Find logs at: ./wandb/offline-run-20261128_080124-84plil5v/logs
+      combined | gradient_boosting    ROC-AUC 0.648 (13 s, 30 trials)
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_080138-q5eqfjoh
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run history:
+wandb:         trial ▁▁▁▂▂▂▂▃▃▃▃▄▄▄▄▅▅▅▅▆▆▆▆▇▇▇▇███
+wandb: trial_roc_auc ▂▁▆▅▆▂▁▁▂▃▆▆▅██▅▄▇▄█▇▇▅▅▇▇▄▄▇▆
+wandb: 
+wandb: Run summary:
+wandb:      accuracy 0.82022
+wandb:            f1 0.30435
+wandb:        pr_auc 0.31448
+wandb:     precision 0.33333
+wandb:        recall 0.28
+wandb:       roc_auc 0.64837
+wandb:         trial 29
+wandb: trial_roc_auc 0.60052
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_080138-q5eqfjoh
+wandb: Find logs at: ./wandb/offline-run-20261128_080138-q5eqfjoh/logs
+Saved reports/03_modeling/tuning_results.csv and 16b_tuning_history.png
+shutdown can only be called once
+
+==============================================================================
+[imbalance] python -m src.models.imbalance --repeats 5 --wandb offline
+==============================================================================
+logistic_regression  none          ROC-AUC 0.573 ± 0.027  recall@0.5 0.02  Brier 0.134
+logistic_regression  class_weight  ROC-AUC 0.596 ± 0.023  recall@0.5 0.57  Brier 0.247
+logistic_regression  random_over   ROC-AUC 0.602 ± 0.017  recall@0.5 0.53  Brier 0.245
+logistic_regression  smote         ROC-AUC 0.544 ± 0.046  recall@0.5 0.39  Brier 0.240
+logistic_regression  random_under  ROC-AUC 0.604 ± 0.054  recall@0.5 0.65  Brier 0.313
+random_forest        none          ROC-AUC 0.589 ± 0.012  recall@0.5 0.08  Brier 0.125
+random_forest        class_weight  ROC-AUC 0.604 ± 0.030  recall@0.5 0.40  Brier 0.185
+random_forest        random_over   ROC-AUC 0.605 ± 0.029  recall@0.5 0.38  Brier 0.179
+random_forest        smote         ROC-AUC 0.606 ± 0.044  recall@0.5 0.27  Brier 0.182
+random_forest        random_under  ROC-AUC 0.620 ± 0.046  recall@0.5 0.69  Brier 0.284
+gradient_boosting    none          ROC-AUC 0.598 ± 0.040  recall@0.5 0.10  Brier 0.128
+gradient_boosting    class_weight  ROC-AUC 0.597 ± 0.047  recall@0.5 0.34  Brier 0.177
+gradient_boosting    random_over   ROC-AUC 0.588 ± 0.039  recall@0.5 0.32  Brier 0.172
+gradient_boosting    smote         ROC-AUC 0.607 ± 0.033  recall@0.5 0.22  Brier 0.168
+gradient_boosting    random_under  ROC-AUC 0.596 ± 0.064  recall@0.5 0.63  Brier 0.313
+
+Best: random_forest + random_under (ROC-AUC 0.620 ± 0.046)
+Saved reports/03_modeling/imbalance_results.csv and 20_imbalance_strategies.png
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_080232-b2v83e6a
+wandb: View this run in the terminal with `wandb leet`
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_080232-b2v83e6a
+wandb: Find logs at: ./wandb/offline-run-20261128_080232-b2v83e6a/logs
+shutdown can only be called once
+
+==============================================================================
+[comparison] python -m src.visualization.model_comparison 
+==============================================================================
+Saved reports/03_modeling/figures/16_model_comparison.png
+
+==============================================================================
+[monitoring] python -m src.monitoring.drift 
+==============================================================================
+Data quality: ok
+Feature drift: {'ok': 15, 'alert': 4, 'warn': 1}
+        feature    psi  psi_null_p95  ks_statistic  ks_pvalue  mean_shift_sd status
+            ses 0.3865        0.2720        0.1698     0.2213          0.149  alert
+            age 0.3331        0.4342        0.1439     0.3992          0.005     ok
+   days_to_next 0.3070        0.4507        0.2634     0.0106         -0.337     ok
+           nwbv 0.2989        0.4552        0.1536     0.3253         -0.137     ok
+  mri_csf_proxy 0.2979        0.4089        0.1733     0.2023          0.040     ok
+           etiv 0.2902        0.4456        0.1567     0.3038          0.122     ok
+days_since_prev 0.2888        0.1982        0.1690     0.2259         -0.150  alert
+    ses_imputed 0.2875        0.1168        0.1331     0.4957          0.898  alert
+cnn_mri (out-of-fold, train): ROC-AUC 0.520, Brier 0.304, subgroups {'sex': {'female': 0.599, 'male': 0.425}, 'age_band': {'<70': 0.554, '70-79': 0.458, '80+': 0.582}} -> alert
+cnn_multimodal (out-of-fold, train): ROC-AUC 0.522, Brier 0.288, subgroups {'sex': {'female': 0.594, 'male': 0.431}, 'age_band': {'<70': 0.571, '70-79': 0.448, '80+': 0.59}} -> alert
+Saved reports/05_deployment_monitoring/monitoring_report.json
+
+==============================================================================
+[final-eval] python -m src.models.final_evaluation 
+==============================================================================
+Train: 178 pairs; test: 45 pairs, 31 patients, 6 declines
+src/models/cnn.py:37: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:214.)
+  self.labels = torch.from_numpy(labels).float()
+  3D CNN | MRI volume, seed 42: test ROC-AUC 0.483
+  3D CNN | MRI volume, seed 43: test ROC-AUC 0.513
+  3D CNN | MRI volume, seed 44: test ROC-AUC 0.509
+  3D CNN + metadata | MRI volume + metadata, seed 42: test ROC-AUC 0.641
+  3D CNN + metadata | MRI volume + metadata, seed 43: test ROC-AUC 0.645
+  3D CNN + metadata | MRI volume + metadata, seed 44: test ROC-AUC 0.744
+Saved reports/04_evaluation/test_results.csv, reports/04_evaluation/test_predictions.csv, reports/04_evaluation/test_summary.json
+
+=== Test results (ROC-AUC with 95% patient-bootstrap CI) ===
+                                      model  selected  cv_roc_auc  test_roc_auc  roc_auc_ci_low  roc_auc_ci_high  test_pr_auc  test_brier
+     logistic_regression | combined (tuned)     False       0.568         0.816           0.597            0.965        0.400       0.226
+      random_forest | metadata-only (tuned)     False       0.616         0.795           0.575            0.953        0.379       0.174
+logistic_regression | metadata-only (tuned)     False       0.578         0.791           0.624            0.937        0.304       0.229
+  gradient_boosting | metadata-only (tuned)      True       0.655         0.769           0.581            0.922        0.364       0.167
+       gradient_boosting | combined (tuned)     False       0.648         0.726           0.500            0.898        0.289       0.171
+  3D CNN + metadata | MRI volume + metadata     False       0.522         0.692           0.430            0.901        0.264       0.244
+           random_forest | combined (tuned)     False       0.643         0.667           0.404            0.913        0.282       0.170
+                       dummy (always prior)     False       0.496         0.500           0.500            0.500        0.133       0.116
+                        3D CNN | MRI volume     False       0.520         0.496           0.224            0.752        0.149       0.242
+
+=== Thresholds: 0.5 vs. Youden (chosen on training folds) ===
+                                      model  recall@0.5  precision@0.5  flagged@0.5  youden_threshold  recall@youden  precision@youden  flagged@youden
+     logistic_regression | combined (tuned)       0.833          0.250           20             0.380          1.000             0.194              31
+      random_forest | metadata-only (tuned)       0.667          0.333           12             0.618          0.500             0.500               6
+logistic_regression | metadata-only (tuned)       0.833          0.278           18             0.394          1.000             0.222              27
+  gradient_boosting | metadata-only (tuned)       0.333          0.167           12             0.177          1.000             0.182              33
+       gradient_boosting | combined (tuned)       0.333          0.200           10             0.017          0.833             0.185              27
+  3D CNN + metadata | MRI volume + metadata       0.833          0.185           27             0.648          0.167             0.250               4
+           random_forest | combined (tuned)       0.500          0.273           11             0.265          0.667             0.190              21
+                       dummy (always prior)       0.000          0.000            0             0.140          1.000             0.133              45
+                        3D CNN | MRI volume       0.333          0.111           18             0.769          0.000             0.000               0
+
+=== Paired bootstrap: selected model vs. each other model ===
+                                             mean_auc_gain_of_selected  ci_low  ci_high  p_selected_better  resamples
+model                                                                                                                
+logistic_regression | combined (tuned)                          -0.056  -0.308    0.261              0.320        995
+logistic_regression | metadata-only (tuned)                     -0.029  -0.260    0.200              0.381        995
+random_forest | metadata-only (tuned)                           -0.027  -0.169    0.094              0.342        995
+gradient_boosting | combined (tuned)                             0.042  -0.108    0.200              0.708        995
+3D CNN + metadata | MRI volume + metadata                        0.066  -0.239    0.425              0.647        995
+random_forest | combined (tuned)                                 0.098  -0.143    0.370              0.782        995
+dummy (always prior)                                             0.262   0.081    0.422              0.997        995
+3D CNN | MRI volume                                              0.263  -0.059    0.627              0.938        995
+
+=== Sensitivity: without QC-flagged MRI sessions ===
+                                      model  all_pairs  without_qc_flagged  pairs_dropped
+                       dummy (always prior)      0.500               0.500              4
+logistic_regression | metadata-only (tuned)      0.791               0.790              4
+      random_forest | metadata-only (tuned)      0.795               0.833              4
+  gradient_boosting | metadata-only (tuned)      0.769               0.805              4
+     logistic_regression | combined (tuned)      0.816               0.824              4
+           random_forest | combined (tuned)      0.667               0.710              4
+       gradient_boosting | combined (tuned)      0.726               0.762              4
+                        3D CNN | MRI volume      0.496               0.457              4
+  3D CNN + metadata | MRI volume + metadata      0.692               0.671              4
+
+Saved test_paired_bootstrap.csv, test_sensitivity_qc.csv, 17_test_roc_auc.png, 18_test_roc_confusion.png
+
+==============================================================================
+[nested-cv] python -m src.models.nested_cv --trials 30 --wandb offline
+==============================================================================
+All patients: 150, pairs: 223, declines: 31; 30 trials per model and fold
+  fold 0 | logistic_regression  strategy random_over   inner 0.589  outer 0.803  (2 s)
+  fold 0 | random_forest        strategy random_over   inner 0.652  outer 0.752  (27 s)
+  fold 0 | gradient_boosting    strategy none          inner 0.647  outer 0.726  (16 s)
+  fold 1 | logistic_regression  strategy class_weight  inner 0.691  outer 0.611  (1 s)
+  fold 1 | random_forest        strategy random_over   inner 0.788  outer 0.679  (24 s)
+  fold 1 | gradient_boosting    strategy random_over   inner 0.803  outer 0.701  (35 s)
+  fold 2 | logistic_regression  strategy none          inner 0.694  outer 0.439  (1 s)
+  fold 2 | random_forest        strategy random_over   inner 0.721  outer 0.539  (30 s)
+  fold 2 | gradient_boosting    strategy smote         inner 0.742  outer 0.660  (17 s)
+  fold 3 | logistic_regression  strategy random_under  inner 0.594  outer 0.680  (1 s)
+  fold 3 | random_forest        strategy random_over   inner 0.658  outer 0.768  (21 s)
+  fold 3 | gradient_boosting    strategy random_over   inner 0.629  outer 0.807  (31 s)
+  fold 4 | logistic_regression  strategy random_under  inner 0.644  outer 0.741  (1 s)
+  fold 4 | random_forest        strategy random_under  inner 0.621  outer 0.748  (28 s)
+  fold 4 | gradient_boosting    strategy class_weight  inner 0.610  outer 0.714  (26 s)
+
+=== Pooled nested-CV results ===
+                          model  roc_auc  roc_auc_ci_low  roc_auc_ci_high  roc_auc_fold_sd  pr_auc  brier  recall@youden  precision@youden
+                  random_forest    0.694           0.580            0.791            0.095   0.298  0.177          0.581             0.247
+              gradient_boosting    0.672           0.566            0.770            0.054   0.263  0.152          0.774             0.224
+protocol (best family per fold)    0.668           0.559            0.763            0.044   0.271  0.182          0.710             0.286
+            logistic_regression    0.623           0.510            0.736            0.140   0.228  0.223          0.677             0.216
+
+Family and strategy chosen in each outer fold:
+ outer_fold               model     strategy  inner_roc_auc  outer_roc_auc
+          0       random_forest  random_over          0.652          0.752
+          1   gradient_boosting  random_over          0.803          0.701
+          2   gradient_boosting        smote          0.742          0.660
+          3       random_forest  random_over          0.658          0.768
+          4 logistic_regression random_under          0.644          0.741
+
+Saved nested_cv_results.csv, nested_cv_folds.csv, nested_cv_predictions.csv, 19_nested_cv.png
+wandb: Tracking run with wandb version 0.31.0
+wandb: W&B syncing is set to `offline` in this directory. Run `wandb online` or set WANDB_MODE=online to enable cloud syncing.
+wandb: Run data is saved locally in wandb/offline-run-20261128_081155-hljzep8m
+wandb: View this run in the terminal with `wandb leet`
+wandb: 
+wandb: Run summary:
+wandb: protocol_roc_auc 0.66759
+wandb: 
+wandb: You can sync this run to the cloud by running:
+wandb: wandb sync wandb/offline-run-20261128_081155-hljzep8m
+wandb: Find logs at: ./wandb/offline-run-20261128_081155-hljzep8m/logs
+shutdown can only be called once
+
+==============================================================================
+[oasis3-dataset] python -m src.data.make_oasis3_dataset 
+==============================================================================
+MRI sessions usable: 2656; visits with matched clinical data: 2132
+Visit pairs: 676 from 414 participants; declined: 52 (7.7%)
+                         mean       std       min       max
+age                    71.799     6.301    60.039    93.034
+sex_male                0.441     0.497     0.000     1.000
+educ                   15.911     2.579     6.000    24.000
+ses                     2.033     0.936     1.000     5.000
+ses_imputed             0.000     0.000     0.000     0.000
+mmse                   28.972     1.447    19.000    30.000
+cdr                     0.060     0.176     0.000     1.000
+etiv                 1498.643   178.214  1033.409  2029.472
+nwbv                    0.692     0.050     0.570     0.900
+days_since_baseline   801.296  1110.459     0.000  4656.000
+days_to_next          986.371   342.026   185.000  1704.000
+has_prev_visit          0.459     0.499     0.000     1.000
+days_since_prev       527.392   727.058     0.000  3716.000
+mmse_change_prev       -0.016     0.997    -9.000     8.000
+nwbv_change_prev       -0.007     0.020    -0.185     0.119
+cdr_change_prev         0.001     0.102    -0.500     0.500
+mmse_rate_prev          0.003     0.412    -2.064     2.946
+nwbv_rate_prev         -0.002     0.013    -0.091     0.224
+Saved data/interim/oasis3_visit_pairs.csv and oasis3_visit_pairs_harmonized.csv
+
+==============================================================================
+[external-eval] python -m src.models.external_validation 
+==============================================================================
+OASIS-3: 676 pairs, 414 participants, 52 declines (7.7%)
+   version                                       model  oasis2_cv_roc_auc  roc_auc  roc_auc_ci_low  roc_auc_ci_high  pr_auc  brier  brier_base_rate  recall@youden  precision@youden  flagged_share@youden
+       raw logistic_regression | metadata-only (tuned)              0.578    0.607           0.512            0.702   0.132  0.242            0.071          0.673             0.099                 0.525
+       raw       random_forest | metadata-only (tuned)              0.616    0.590           0.503            0.677   0.110  0.157            0.071          0.038             0.054                 0.055
+       raw   gradient_boosting | metadata-only (tuned)              0.655    0.555           0.470            0.646   0.097  0.151            0.071          0.635             0.087                 0.559
+harmonized       random_forest | metadata-only (tuned)              0.616    0.630           0.548            0.723   0.121  0.150            0.071          0.135             0.123                 0.084
+harmonized logistic_regression | metadata-only (tuned)              0.578    0.612           0.518            0.705   0.140  0.233            0.071          0.673             0.103                 0.504
+harmonized   gradient_boosting | metadata-only (tuned)              0.655    0.610           0.526            0.705   0.129  0.153            0.071          0.635             0.091                 0.536
+
+[raw] subgroups {'sex': {'female': 0.566, 'male': 0.54}, 'age_band': {'70-79': 0.527, '80+': 0.501, '<70': 0.656}, 'cdr_at_t': {'CDR 0': 0.576, 'CDR >= 0.5': 0.453}}; label drift {'batch_rate': 0.07692307692307693, 'reference_rate': 0.1404494382022472, 'pvalue': 4.1159257597914083e-07, 'status': 'alert'}; feature drift {'alert': 10, 'ok': 7, 'warn': 1}; quality ok
+
+[harmonized] subgroups {'sex': {'female': 0.629, 'male': 0.581}, 'age_band': {'70-79': 0.561, '80+': 0.486, '<70': 0.773}, 'cdr_at_t': {'CDR 0': 0.627, 'CDR >= 0.5': 0.518}}; label drift {'batch_rate': 0.07692307692307693, 'reference_rate': 0.1404494382022472, 'pvalue': 4.1159257597914083e-07, 'status': 'alert'}; feature drift {'ok': 9, 'alert': 8, 'warn': 1}; quality ok
+
+Saved external_oasis3_results.csv, external_oasis3_drift.csv, external_oasis3_report.json, 21_external_oasis3.png
+
+==============================================================================
+All steps finished.
+  checkpoint1       0.0 min
+  mri-tables        1.7 min
+  dataset           0.0 min
+  eda               0.1 min
+  volumes           1.0 min
+  baselines         0.2 min
+  cnn-mri           3.5 min
+  cnn-multimodal    3.1 min
+  cnn-mri-os        3.2 min
+  cnn-multimodal-os   3.3 min
+  tuning            1.9 min
+  imbalance         0.9 min
+  comparison        0.0 min
+  monitoring        0.0 min
+  final-eval        4.8 min
+  nested-cv         4.5 min
+  oasis3-dataset    0.0 min
+  external-eval     0.2 min
+  total            28.6 min

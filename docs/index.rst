@@ -15,8 +15,8 @@ dataset, trains the models, and monitors data and model quality.
 Project documents
 -----------------
 
-* ``reports/dataset_card.md``: dataset card (lineage, composition, limitations).
-* ``reports/model_card.md``: model card for the baselines and CNN models.
-* ``reports/experiment_plan.md``: validation, tuning, and compute plan.
-* ``reports/governance_plan.md``: monitoring metrics, alert thresholds,
+* ``reports/02_data_preparation/dataset_card.md``: dataset card (lineage, composition, limitations).
+* ``reports/06_final/model_card.md``: model card for the baselines and CNN models.
+* ``reports/03_modeling/experiment_plan.md``: validation, tuning, and compute plan.
+* ``reports/05_deployment_monitoring/governance_plan.md``: monitoring metrics, alert thresholds,
   documentation style.
