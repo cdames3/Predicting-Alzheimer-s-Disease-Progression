@@ -13,6 +13,8 @@ import pandas as pd
 import altair as alt  # chart library that comes with Streamlit
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.model_selection import PredefinedSplit, cross_val_predict
+from sklearn.metrics import roc_curve
+import numpy as np
 
 from src import config
 from src.visualization.model_comparison import load_results
@@ -162,10 +164,7 @@ st.write(
     "by the next visit."
 )
 
-# Required disclaimer: this is a class research project, not a critical medical tool
-st.caption("DSCI 4350 Group 5 research project. For demonstration purposes only; "
-          "not intended for diagnosis, treatment, screening, or clinical decision-making."
-)
+
 
 # Inputs the model uses: the 18 metadata features (asf dropped, it duplicates etiv)
 FEATURES = config.MODEL_METADATA_FEATURES
