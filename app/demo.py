@@ -281,7 +281,6 @@ with st.expander("See the model inputs"):
     st.dataframe(patient.T.rename(columns={0: "value"}))
 
 # ---------------------------------------------------------------- Prediction
-st.header("Model Output")
 
 # Model's risk score for this patient (0 to 1)
 risk = model.predict_proba(patient)[0, 1]
