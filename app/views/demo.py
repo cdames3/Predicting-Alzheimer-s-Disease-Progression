@@ -1,41 +1,40 @@
-# Streamlit demo: predict next-visit cognitive decline from one visit's information
-# Run from the repo folder with:  streamlit run app/demo.py
+# Demo page: predict next-visit cognitive decline from one visit's information
+# Part of the multipage app. Run from the repo folder with:
+#     streamlit run app/streamlit_app.py
 
-import ast
 import sys
 from pathlib import Path
 
-# Let this file find our project code in src/ (one folder up from app/)
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# Let this file find our project code in src/ (two folders up from app/views/)
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import streamlit as st
 import pandas as pd
-import altair as alt  # chart library that comes with Streamlit
-from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.model_selection import PredefinedSplit, cross_val_predict
-from sklearn.metrics import roc_curve
-import numpy as np
 
 from src import config
-from src.visualization.model_comparison import load_results
+# Model, reference risks and cut-off are shared with the other pages
+from src.serving.model_service import (FEATURES, reference_risks, screening_threshold,
+                                       train_model)
 
-# Page title and short description
-st.set_page_config(page_title="Cognitive Decline Risk Demo", layout="centered")
+# (page title and layout are set once in app/streamlit_app.py)
 ### Ray: added section below for UI's sake
 st.markdown("""
 <style>
     :root {
         --app-teal: #183F42;
-        --app-blue: #9FD3E3;
         --app-mint: #A9D2C7;
         --app-green: #466B4F;
         --app-cream: #F4EFE6;
+
+        /* Accent for tags and card borders. The old light sky blue (#9FD3E3) was hard
+           to read on light backgrounds, so we use the palette's green instead */
+        --accent: var(--app-green);
 
         --card-bg: #FAF9F6;
         --card-text: #243033;
         --muted-text: #53777A;
         --card-border: #D8D3CA;
-        --model-bg: #DCECF3;
+        --model-bg: var(--app-cream);
     }
 
     @media (prefers-color-scheme: dark) {
@@ -45,6 +44,7 @@ st.markdown("""
             --muted-text: #A9D2C7;
             --card-border: #53777A;
             --model-bg: #214D50;
+            --accent: var(--app-mint);   /* mint reads well on the dark teal cards */
         }
     }
 
@@ -65,7 +65,7 @@ st.markdown("""
     }
 
     .hero-tag {
-        color: var(--app-blue);
+        color: var(--accent);
         font-weight: 700;
         font-size: 0.9rem;
         letter-spacing: 0.04em;
@@ -91,7 +91,7 @@ st.markdown("""
         border-radius: 14px;
         background: var(--model-bg);
         color: var(--card-text);
-        border-left: 5px solid var(--app-blue);
+        border-left: 5px solid var(--accent);
         margin: 1rem 0 1.5rem 0;
     }
 
@@ -123,7 +123,7 @@ st.markdown("""
         border-radius: 12px;
         background: var(--model-bg);
         color: var(--card-text);
-        border-left: 4px solid var(--app-blue);
+        border-left: 4px solid var(--accent);
         margin-top: 1rem;
     }
 
@@ -158,30 +158,6 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-
-
-# Inputs the model uses: the 18 metadata features (asf dropped, it duplicates etiv)
-FEATURES = config.MODEL_METADATA_FEATURES
-
-
-@st.cache_resource  # train once when the app starts, not on every click
-def train_model():
-    """Train the best model from our tuning (gradient boosting, metadata-only)."""
-    df = pd.read_csv(config.ML_READY_CSV)
-    train = df[df["split"] == "train"]  # training patients only; test set stays untouched
-
-    # Exact best settings found by Optuna (reports/03_modeling/tuning_results.csv), so the app
-    # and the reports always use the same model
-    tuned = pd.read_csv(config.TUNING_RESULTS_CSV).query(
-        "feature_set == 'metadata-only' and model == 'gradient_boosting'")
-    params = ast.literal_eval(tuned["best_params"].iloc[0])
-    model = HistGradientBoostingClassifier(
-        **params,
-        class_weight="balanced",          # same 6:1 weighting used in tuning
-        random_state=config.RANDOM_STATE,
-    )
-    model.fit(train[FEATURES], train[config.TARGET_COLUMN])
-    return model, train
 
 
 model, train = train_model()
@@ -280,24 +256,6 @@ with st.expander("See the model inputs"):
 risk = model.predict_proba(patient)[0, 1]
 
 
-@st.cache_resource  # computed once
-def reference_risks():
-    """Out-of-fold risk scores for the training pairs: each pair is scored by a model
-    that never saw that patient, so the comparison below is fair."""
-    cv = PredefinedSplit(train["cv_fold"])
-    return cross_val_predict(model, train[FEATURES], train[config.TARGET_COLUMN],
-                             cv=cv, method="predict_proba")[:, 1]
-
-
-@st.cache_resource  # computed once
-def screening_threshold():
-    """Cut-off chosen on the training out-of-fold risks with Youden's J (best
-    sensitivity + specificity), the same rule as src/models/final_evaluation.py."""
-    fpr, tpr, thresholds = roc_curve(train[config.TARGET_COLUMN], reference_risks())
-    finite = np.isfinite(thresholds)
-    return float(thresholds[finite][np.argmax((tpr - fpr)[finite])])
-
-
 def held_out_result() -> str:
     """Test ROC-AUC of this model on the held-out patients, if the evaluation has run."""
     path = config.TEST_RESULTS_CSV
@@ -376,6 +334,29 @@ st.caption(
     "cross-validated ROC-AUC is 0.655, so this output should be interpreted only as a "
     "demonstration of model behavior."
 )
+
+# ---------------------------------------------------------------- Save this result
+# The inputs and prediction are handed to the "My saved results" page, which asks the
+# user to sign in or register before saving (app/views/saved_results.py)
+st.markdown(
+    """
+    <div class="result-card">
+        <div class="result-label">Save this result</div>
+        <div style="margin-top:0.3rem;">
+            Create a free account (or sign in) to save this prediction and see it later
+            on the <strong>My saved results</strong> page.
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+if st.button("Save this result", type="primary", icon=":material/bookmark_add:"):
+    st.session_state["pending_result"] = {
+        "inputs": patient.iloc[0].to_dict(),
+        "risk": float(risk),
+        "cutoff": float(threshold),
+    }
+    st.switch_page("views/saved_results.py")
 
 
 ### Ray: added a footer's note as well

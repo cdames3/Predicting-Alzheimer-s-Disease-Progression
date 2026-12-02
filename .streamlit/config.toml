@@ -6,23 +6,23 @@ primaryColor = "#426345"
 backgroundColor = "#F7F8F4"
 secondaryBackgroundColor = "#EEF3F0"
 textColor = "#26312A"
-chartCategoricalColors = ["#426345", "#9AA864", "#A6DAEA", "#B0D5CD", "#799DA7"]
+chartCategoricalColors = ["#426345", "#9AA864", "#2ea5ca", "#2fba9c", "#227890"]
 
 [theme.dark]
-primaryColor = "#A6DAEA"
+primaryColor = "#2990af"
 backgroundColor = "#DCDCDC"
 secondaryBackgroundColor = "#DCDCDC"
 textColor = "#183C40"
-chartCategoricalColors = ["#A6DAEA", "#B0D5CD", "#9AA864", "#799DA7", "#426345"]
+chartCategoricalColors = ["#43a0bd", "#3eaa93", "#9AA864", "#387d90", "#426345"]
 
 [theme.light.sidebar]
 backgroundColor = "#426345"
 secondaryBackgroundColor = "#55765A"
 textColor = "#F7F8F4"
-primaryColor = "#A6DAEA"
+primaryColor = "#1585a7"
 
 [theme.dark.sidebar]
 backgroundColor = "#18221D"
 secondaryBackgroundColor = "#2A3A32"
 textColor = "#F4F6F2"
-primaryColor = "#B0D5CD"
+primaryColor = "#28bf9e"
