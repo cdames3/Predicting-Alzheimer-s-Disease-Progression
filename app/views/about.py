@@ -1,7 +1,7 @@
-# "About Us" page
+# "About Us" page (first page of the app; menu order is set in app/streamlit_app.py)
 import streamlit as st
 
-st.set_page_config(page_title="About the Team", layout="centered")
+# (page title and layout are set once in app/streamlit_app.py)
 
 st.title("About Us")
 st.write(
@@ -58,3 +58,7 @@ st.markdown("[Project repository on GitHub]"
             "(https://github.com/cdames3/Predicting-Alzheimer-s-Disease-Progression)")
 
 st.caption("Research demo for a class project. Not for clinical use.")
+
+# Send visitors to the demo
+if st.button("Try the demo", type="primary", icon=":material/arrow_forward:"):
+    st.switch_page("views/demo.py")
