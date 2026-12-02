@@ -234,3 +234,9 @@ wandb/
 # macOS folder metadata
 .DS_Store
 models/*.pt
+.streamlit/secrets.toml
+data/live/
+.streamlit/secrets.toml
+data/live/
+.streamlit/secrets.toml
+data/live/
