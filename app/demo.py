@@ -158,12 +158,6 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-st.write(
-    "This research demo uses information from an earlier visit to estimate the model's "
-    "predicted probability that a patient's Clinical Dementia Rating (CDR) will increase "
-    "by the next visit."
-)
-
 
 
 # Inputs the model uses: the 18 metadata features (asf dropped, it duplicates etiv)
