@@ -377,47 +377,6 @@ st.caption(
     "demonstration of model behavior."
 )
 
-# ---------------------------------------------------------------- Model comparison
-###st.header("Why this model?")
-
-###st.write(
-    ###"We compared MRI-only, metadata-only, and multimodal models using patient-grouped "
-    ###"5-fold cross-validation. The tuned metadata-only gradient boosting model currently "
-    ###"performs best with a ROC-AUC of 0.655. The first CNN prototypes remain near chance, "
-    ###"which likely reflects the small number of decline cases available for training."
-###)
-### Ray: replaced above with below for UI's sake
-
-st.header("Why this model?")
-
-st.markdown("""
-- **Gradient boosting performed best** among the models we tested.
-- **MRI-only CNNs stayed near chance** at this sample size.
-- **Metadata carried most of the predictive signal**, especially cognitive scores and recent changes.
-""")
-
-
-# Same results our team's comparison figure uses (baseline, tuned, and CNN runs)
-# Loading in the image resulted in a blurry image; instead recreate it with the same data
-comparison = load_results()
-
-# One bar per model, best at the top, colored by stage (same colors as our report)
-bars = alt.Chart(comparison).mark_bar(clip=True).encode(
-    x=alt.X("roc_auc:Q", title="ROC-AUC (patient-grouped 5-fold CV)",
-            scale=alt.Scale(domain=[0.45, 0.70])),
-    y=alt.Y("label:N", sort="-x", title=None, axis=alt.Axis(labelLimit=320)),
-    color=alt.Color("stage:N", title="Stage",
-                    scale=alt.Scale(domain=["baseline", "tuned", "CNN"],
-                                    range=["#9AA864", "#426345", "#A6DAEA"])),
-    tooltip=["label", "roc_auc", "recall", "f1"],   # shown when you hover a bar
-)
-
-# Dashed line at 0.5 = random guessing
-chance = alt.Chart(pd.DataFrame({"x": [0.5]})).mark_rule(
-    strokeDash=[4, 4], color="gray").encode(x="x:Q")
-
-st.altair_chart(bars + chance)
-st.caption("Dashed line = chance (0.5). Hover over a bar to see recall and F1.")
 
 ### Ray: added a footer's note as well
 st.markdown("""
